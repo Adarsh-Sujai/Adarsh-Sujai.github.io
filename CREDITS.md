@@ -1,9 +1,13 @@
 # Credits
 
-The design and the component in `src/components/ui/marginalia-portfolio-template.tsx`
-are the **Marginalia Portfolio Template** by **Kedhareswer Naidu** (https://kedhar.pages.dev),
-used under the MIT License, with small edits (a "shot" phone screen, project links, and a
-slightly narrower phone card so six fit in a row).
+The folder scene in `src/components/ui/frosted-folder-lookbook.tsx` is the
+**Frosted Folder Lookbook** component by **Kedhareswer Naidu**
+(https://kedhar.pages.dev · https://kedhar-components.pages.dev), used under the MIT License.
+
+Changes from the original: the demo images were removed (every image is a local asset), prints
+can show a React composition instead of a photo and are buttons that open a detail page, the
+folder can be opened from outside (`open` prop), and the cover's third line may wrap onto two lines.
+The physics, lighting, sheen and clip animations are unchanged.
 
 ## MIT License
 
