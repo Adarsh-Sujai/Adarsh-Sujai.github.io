@@ -5,3 +5,5 @@ dist
 .DS_Store
 *.tsbuildinfo
 reports/01-measure/**/*.png
+reports/02-measure/**/*.png
+reports/02-measure/*.png

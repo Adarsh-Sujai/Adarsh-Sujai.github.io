@@ -2,7 +2,8 @@
 import sharp from "sharp"
 import { fileURLToPath } from "node:url"
 const [a, b] = process.argv.slice(2)
-const dir = (l) => fileURLToPath(new URL(`../reports/01-measure/${l}/`, import.meta.url))
+// a bare label is a run in reports/01-measure/; "02-measure/after" names a run in another round
+const dir = (l) => fileURLToPath(new URL(`../reports/${l.includes("/") ? l : "01-measure/" + l}/`, import.meta.url))
 import { existsSync } from "node:fs"
 for (const name of ["desktop-closed", "desktop-tilted", "desktop-open", "phone-closed", "phone-open"]) {
   if (!existsSync(dir(a) + name + ".png") || !existsSync(dir(b) + name + ".png")) continue

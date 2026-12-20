@@ -237,6 +237,22 @@ function pose(L: Layout, S: Motion, lift: number) {
 const NOISE =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")"
 
+// the cover's tint: an edge glow across, and a darkening band down
+const COVER_TINT =
+  "linear-gradient(90deg,color-mix(in srgb,var(--ffl-tint) 30%,transparent),transparent 9%,transparent 93%,color-mix(in srgb,var(--ffl-tint) 26%,transparent))," +
+  "linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 50%,rgba(8,44,56,.5)),rgba(7,42,54,.93) 18%,rgba(4,24,36,.97) 56%,rgba(5,36,48,.93) 80%,color-mix(in srgb,var(--ffl-tint) 60%,rgba(5,34,45,.7)))"
+
+// phones and touch screens, as in prompt 01: no mouse tilt, and the flat cover below
+const FLAT_MQ = "(hover:none),(max-width:699px)"
+// on them the light spot is painted where it rests (the desktop spot's box is twice the cover, so its 30% 23% is 60% 46%
+// of the cover, centred at 50% 38%), and the grain at its phone strength (.03 of the .55 alpha), as backgrounds of the cover
+const FLAT_SPOT = "radial-gradient(60% 46% at 50% 38%,rgba(214,250,255,.26),rgba(214,250,255,.06) 46%,transparent 70%)"
+const NOISE_FLAT = NOISE.replace("0 0 0 .55 0", "0 0 0 .0165 0")
+const FLAT_GRAIN = false
+// the average colour of what the blur showed behind the cover: the prints while it's shut, the table once it has turned
+const FLAT_FRONT = "rgb(195,206,211)"
+const FLAT_BACK = "rgb(12,14,13)"
+
 const CSS =
   ".ffl-root{position:relative;overflow:hidden;width:100%;background:var(--ffl-bg);color:#dff3f6;font-family:ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate}" +
   ".ffl-root img{max-width:none}" +
@@ -259,8 +275,7 @@ const CSS =
   ".ffl-det{grid-column:1 / -1;font-size:.86em;color:#5d7077;white-space:nowrap}" +
     ".ffl-open .ffl-sheet:hover .ffl-in{transform:translateY(-8px);box-shadow:0 0 0 1px rgba(10,40,50,.14),0 26px 44px -14px rgba(0,0,0,.7)}" +
   ".ffl-cover{position:absolute;z-index:3;top:0;bottom:0;right:0;border-radius:2px 11px 11px 2px;" +
-  "background:linear-gradient(90deg,color-mix(in srgb,var(--ffl-tint) 30%,transparent),transparent 9%,transparent 93%,color-mix(in srgb,var(--ffl-tint) 26%,transparent))," +
-  "linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 50%,rgba(8,44,56,.5)),rgba(7,42,54,.93) 18%,rgba(4,24,36,.97) 56%,rgba(5,36,48,.93) 80%,color-mix(in srgb,var(--ffl-tint) 60%,rgba(5,34,45,.7)));" +
+  "background:" + COVER_TINT + ";" +
   "-webkit-backdrop-filter:blur(7px) saturate(1.15);backdrop-filter:blur(7px) saturate(1.15);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 62%,transparent),inset 0 0 46px color-mix(in srgb,var(--ffl-tint) 20%,transparent)}" +
   ".ffl-cover:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:" + "NOISE_URL" + ";opacity:.11;mix-blend-mode:overlay;pointer-events:none}" +
   ".ffl-sheen{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}" +
@@ -287,9 +302,11 @@ const CSS =
   ".ffl-photo>.ffl-pv{position:absolute;inset:0}" +
   ".ffl-sheet.ffl-gone{visibility:hidden}" +
   ".ffl-root.ffl-compact .ffl-cap{grid-template-columns:1fr}.ffl-root.ffl-compact .ffl-code{grid-row:1;font-size:.72em}.ffl-root.ffl-compact .ffl-name,.ffl-root.ffl-compact .ffl-det{white-space:normal}" +
-  // touch screens: the cover drops its backdrop blur while it swings, and an underlay the average colour of the prints
-  // behind it stands in for the blur; the grain uses plain opacity instead of an overlay blend (same brightness and grain)
-  "@media (hover:none),(max-width:699px){.ffl-cover[data-swing]{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(195,206,211,.96)}.ffl-cover:before{mix-blend-mode:normal;opacity:.03}}" +
+  // phones and touch screens: the cover is one flat, opaque layer of frosted plastic, with no backdrop blur and no grain
+  // or sheen elements; its tint, the resting light spot and the grain are all backgrounds of the one layer
+  "@media " + FLAT_MQ + "{.ffl-cover{-webkit-backdrop-filter:none;backdrop-filter:none;" +
+  "background:" + FLAT_SPOT + "," + (FLAT_GRAIN ? NOISE_FLAT + "," : "") + COVER_TINT + ";background-color:" + FLAT_FRONT + "}" +
+  ".ffl-cover[data-back]{background-color:" + FLAT_BACK + "}.ffl-cover:before{content:none}}" +
   "@media (prefers-reduced-motion:reduce){.ffl-in,.ffl-hint{transition:none}.ffl-open .ffl-sheet:hover .ffl-in,.ffl-open button.ffl-in:focus-visible{transform:none}}"
 
 const STYLE = CSS.replace("NOISE_URL", NOISE)
@@ -336,10 +353,13 @@ export function FrostedFolderLookbook({
   const m = React.useRef({
     L: null as Layout | null, S: restState(n, defaultOpen), open: defaultOpen, raf: 0, last: 0, reduced: false,
     mx: 0, my: 0, tx: 0, ty: 0, vx: 0, vy: 0, hover: 0, lift: 0, vl: 0,
-    rot: [] as number[], suspended: false, ga: 18, gx: "0.0", swing: false, origin: "",
-    rect: null as DOMRect | null,
+    rot: [] as number[], suspended: false, ga: 18, gx: "0.0", az: "235.0", back: false, origin: "",
+    rect: null as DOMRect | null, flat: false,
   })
   m.current.suspended = suspended
+  // phones and touch screens: the folder doesn't tilt, and the cover is one flat layer (see FLAT_MQ)
+  const [flat, setFlat] = React.useState(() => typeof window !== "undefined" && window.matchMedia(FLAT_MQ).matches)
+  m.current.flat = flat
   const btnRefs = React.useRef([] as (HTMLButtonElement | null)[])
 
   React.useImperativeHandle(
@@ -368,18 +388,20 @@ export function FrostedFolderLookbook({
       s.origin = origin
       shell.style.transformOrigin = origin
     }
-    shell.style.transform =
-      "translate3d(" + P.bx.toFixed(2) + "px," + P.by.toFixed(2) + "px,0) rotateX(" + (-s.ty * amp).toFixed(3) + "deg) rotateY(" + (s.tx * amp).toFixed(3) + "deg)"
-    // the light spot sits at (50 + 40tx)%, (38 + 34ty)% of the cover; its box is twice the cover, so halve the shift
-    if (spotRef.current) spotRef.current.style.transform = "translate3d(" + (s.tx * 20).toFixed(2) + "%," + (-6 + s.ty * 17).toFixed(2) + "%,0)"
-    if (glareRef.current) glareRef.current.style.opacity = P.flash.toFixed(3)
+    shell.style.transform = s.flat
+      ? "translate3d(" + P.bx.toFixed(2) + "px," + P.by.toFixed(2) + "px,0)"
+      : "translate3d(" + P.bx.toFixed(2) + "px," + P.by.toFixed(2) + "px,0) rotateX(" + (-s.ty * amp).toFixed(3) + "deg) rotateY(" + (s.tx * amp).toFixed(3) + "deg)"
+    if (!s.flat) {
+      // the light spot sits at (50 + 40tx)%, (38 + 34ty)% of the cover; its box is twice the cover, so halve the shift
+      if (spotRef.current) spotRef.current.style.transform = "translate3d(" + (s.tx * 20).toFixed(2) + "%," + (-6 + s.ty * 17).toFixed(2) + "%,0)"
+      if (glareRef.current) glareRef.current.style.opacity = P.flash.toFixed(3)
+    }
     cover.style.transform = "rotateY(" + (-P.angle).toFixed(2) + "deg)"
-    // marks the swing, for the touch-screen styles below (re-blurring a turning layer every frame is costly there)
-    const swing = P.angle > 0 && P.angle < 180
-    if (swing !== s.swing) {
-      s.swing = swing
-      if (swing) cover.setAttribute("data-swing", "")
-      else cover.removeAttribute("data-swing")
+    // marks the cover once it has turned past edge-on, where the flat phone cover changes its backing colour unseen
+    if (!P.front !== s.back) {
+      s.back = !P.front
+      if (s.back) cover.setAttribute("data-back", "")
+      else cover.removeAttribute("data-back")
     }
     if (faceRef.current) faceRef.current.style.opacity = P.front ? "1" : "0"
     for (let i = 0; i < P.prints.length; i++) {
@@ -403,7 +425,12 @@ export function FrostedFolderLookbook({
       s.ga = ga
       gradRef.current.setAttribute("gradientTransform", "rotate(" + ga.toFixed(1) + " .5 .5)")
     }
-    if (lightRef.current) lightRef.current.setAttribute("azimuth", (235 + s.tx * 70).toFixed(1))
+    // (these three only write when the tilt has changed them, so a still or flat folder does no work here)
+    const az = (235 + s.tx * 70).toFixed(1)
+    if (lightRef.current && az !== s.az) {
+      s.az = az
+      lightRef.current.setAttribute("azimuth", az)
+    }
     const gx = (s.tx * 9).toFixed(1)
     if (glossRef.current && gx !== s.gx) {
       s.gx = gx
@@ -426,8 +453,9 @@ export function FrostedFolderLookbook({
         s.tx = s.ty = s.vx = s.vy = s.lift = s.vl = 0
       } else {
         still = step(s.S, s.open, dt)
-        // tilt and lift ride on springs too, so the folder has some weight when the pointer moves
-        let left = dt / 1000
+        // tilt and lift ride on springs too, so the folder has some weight when the pointer moves (not on phones)
+        let left = s.flat ? 0 : dt / 1000
+        if (s.flat) s.mx = s.my = s.tx = s.ty = s.vx = s.vy = s.hover = s.lift = s.vl = 0
         while (left > 1e-6) {
           const h = Math.min(left, 0.008)
           left -= h
@@ -458,6 +486,13 @@ export function FrostedFolderLookbook({
       kick()
     }
     mq.addEventListener("change", onMq)
+    const fq = window.matchMedia(FLAT_MQ)
+    const onFq = () => {
+      m.current.flat = fq.matches
+      setFlat(fq.matches)
+      kick()
+    }
+    fq.addEventListener("change", onFq)
     // the pointer maths needs the stage's place on screen: keep it from resizes and scrolls, not from a layout read per move
     const measure = () => {
       m.current.rect = el.getBoundingClientRect()
@@ -477,6 +512,7 @@ export function FrostedFolderLookbook({
       ro.disconnect()
       window.removeEventListener("scroll", measure, { capture: true })
       mq.removeEventListener("change", onMq)
+      fq.removeEventListener("change", onFq)
       cancelAnimationFrame(m.current.raf)
       m.current.raf = 0
     }
@@ -565,8 +601,8 @@ export function FrostedFolderLookbook({
       ref={rootRef}
       className={"ffl-root" + (open ? " ffl-open" : "") + (L && L.compact ? " ffl-compact" : "") + (className ? " " + className : "")}
       style={{ ...vars, height, minHeight: height }}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
+      onPointerMove={flat ? undefined : onPointerMove}
+      onPointerLeave={flat ? undefined : onPointerLeave}
     >
       <style dangerouslySetInnerHTML={{ __html: STYLE }} />
       <div className="ffl-glow" aria-hidden="true" />
@@ -576,8 +612,8 @@ export function FrostedFolderLookbook({
           className="ffl-shell"
           style={{ width: fw, height: fh }}
           onClick={() => toggle()}
-          onPointerEnter={onHover(1)}
-          onPointerLeave={onHover(0)}
+          onPointerEnter={flat ? undefined : onHover(1)}
+          onPointerLeave={flat ? undefined : onHover(0)}
         >
           <div className="ffl-back" aria-hidden="true" />
           {L && !L.compact ? <div className="ffl-tab" aria-hidden="true" /> : null}
@@ -641,10 +677,12 @@ export function FrostedFolderLookbook({
             </div>
           ))}
           <div ref={coverRef} className="ffl-cover" style={{ left: SPINE * 100 + "%", transformOrigin: "0 50%" }}>
-            <div className="ffl-sheen" aria-hidden="true">
-              <div ref={spotRef} className="ffl-spot" />
-              <div ref={glareRef} className="ffl-glare" />
-            </div>
+            {flat ? null : (
+              <div className="ffl-sheen" aria-hidden="true">
+                <div ref={spotRef} className="ffl-spot" />
+                <div ref={glareRef} className="ffl-glare" />
+              </div>
+            )}
             <div ref={faceRef} className="ffl-face">
               <div className="ffl-head">
                 <h2 className="ffl-title">{title}</h2>

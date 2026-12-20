@@ -1,7 +1,7 @@
 // Measures frame pacing of the first section (the frosted folder) and takes at-rest screenshots.
 // Run against a served build:  npm run build && npx vite preview --port 4179 --strictPort
 // then:  node scripts/measure-fps.mjs <label> [url]     (default url http://localhost:4179/)
-// Writes reports/01-measure/<label>/results.json and screenshots next to it.
+// Writes reports/01-measure/<label>/results.json (or reports/$OUT/<label>/) and screenshots next to it.
 import { chromium, webkit } from "playwright-core"
 import { mkdir, writeFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
@@ -12,7 +12,7 @@ const runs = Number(process.env.RUNS || 3) // RUNS=0 only takes the screenshots
 const throttle = Number(process.env.THROTTLE || 4) // desktop CPU slow-down
 const only = process.env.ONLY || "" // "desktop" or "phone" to run one side
 const extraCss = process.env.CSS || "" // extra CSS injected into every page, for A/B tests without a rebuild
-const outDir = fileURLToPath(new URL(`../reports/01-measure/${label}/`, import.meta.url))
+const outDir = fileURLToPath(new URL(`../reports/${process.env.OUT || "01-measure"}/${label}/`, import.meta.url)) // OUT=02-measure for a later round
 await mkdir(outDir, { recursive: true })
 
 // rAF loop in the page: records the gap between frames for `ms`
@@ -145,16 +145,23 @@ async function desktop() {
   return out
 }
 
+// PHONE=edge measures the phone in Edge with phone emulation and the CPU slowed by THROTTLE, because Playwright's
+// Windows WebKit paints in software (about 5 fps at iPhone density whatever the page does) and doesn't draw the blur
+const phoneEdge = process.env.PHONE === "edge"
 async function phone() {
-  const browser = await webkit.launch({ headless: false })
+  const browser = phoneEdge
+    ? await chromium.launch({ channel: "msedge", headless: false, args: ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--window-position=0,0"] })
+    : await webkit.launch({ headless: false })
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })
   const page = await ctx.newPage()
+  const cdp = phoneEdge ? await ctx.newCDPSession(page) : null
   const out = { open: [], close: [] }
 
   for (let r = 0; r < runs; r++) {
     await page.goto(url)
     await ready(page)
     await settle(page, 1000)
+    if (cdp) await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle })
     let rec = record(page, 2500)
     await page.tap(".ffl-hint")
     out.open.push(stats(await rec))
@@ -199,5 +206,6 @@ const row = (name, s) => console.log(name.padEnd(22), `fps ${String(s.fps).padSt
 row(`desktop tilt (${throttle}x CPU)`, results.desktop.tilt)
 row(`desktop open (${throttle}x CPU)`, results.desktop.open)
 row(`desktop close (${throttle}x CPU)`, results.desktop.close)
-row("phone open (WebKit)", results.phone.open)
-row("phone close (WebKit)", results.phone.close)
+const ph = phoneEdge ? `Edge ${throttle}x` : "WebKit"
+row(`phone open (${ph})`, results.phone.open)
+row(`phone close (${ph})`, results.phone.close)
