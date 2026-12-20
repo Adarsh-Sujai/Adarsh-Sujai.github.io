@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import { GRAIN, SHADOW } from "@/assets/baked"
+import { BakedImage } from "@/lib/baked"
 
 /* Frosted Folder Lookbook: a translucent plastic document folder on a dark table. It turns
    toward the pointer, a sheen crosses the plastic and the clips catch the light. Hovering
@@ -234,38 +236,50 @@ function pose(L: Layout, S: Motion, lift: number) {
 }
 // #endregion
 
-const NOISE =
-  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")"
-
 // the cover's tint: an edge glow across, and a darkening band down
 const COVER_TINT =
   "linear-gradient(90deg,color-mix(in srgb,var(--ffl-tint) 30%,transparent),transparent 9%,transparent 93%,color-mix(in srgb,var(--ffl-tint) 26%,transparent))," +
   "linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 50%,rgba(8,44,56,.5)),rgba(7,42,54,.93) 18%,rgba(4,24,36,.97) 56%,rgba(5,36,48,.93) 80%,color-mix(in srgb,var(--ffl-tint) 60%,rgba(5,34,45,.7)))"
 
-// phones and touch screens, as in prompt 01: no mouse tilt, and the flat cover below
-const FLAT_MQ = "(hover:none),(max-width:699px)"
-// on them the light spot is painted where it rests (the desktop spot's box is twice the cover, so its 30% 23% is 60% 46%
-// of the cover, centred at 50% 38%), and the grain at its phone strength (.03 of the .55 alpha), as backgrounds of the cover
+/* The cover is one flat, opaque layer of frosted plastic on every device (no backdrop blur): its tint gradients over a
+   solid colour, the average of what the blur used to show behind it. That is the prints while the cover is shut and the
+   table once it has turned past edge-on (it switches at 90deg, where the cover can't be seen). The folder lies a little
+   differently over the prints on wide screens and phones, so each has its own average. */
+const UNDER_WIDE = "rgb(179,193,198)"
+const UNDER_COMPACT = "rgb(195,206,211)"
+const UNDER_BACK = "rgb(12,14,13)"
+/* Touch screens and narrow windows (html.lite, set in index.html) have no mouse tilt, so the light spot is painted where
+   it rests: the desktop spot is drawn on a box twice the cover's size, so its 30% 23% is 60% 46% of the cover, at 50% 38%. */
 const FLAT_SPOT = "radial-gradient(60% 46% at 50% 38%,rgba(214,250,255,.26),rgba(214,250,255,.06) 46%,transparent 70%)"
-const NOISE_FLAT = NOISE.replace("0 0 0 .55 0", "0 0 0 .0165 0")
-const FLAT_GRAIN = false
-// the average colour of what the blur showed behind the cover: the prints while it's shut, the table once it has turned
-const FLAT_FRONT = "rgb(195,206,211)"
-const FLAT_BACK = "rgb(12,14,13)"
+// the five angles the paper clip's metal is drawn at; the tilt cross-fades the two either side of its angle
+const CLIP_ANGLES = [-56, -19, 18, 55, 92]
+/* a print's box reaches this far past the print (see .ffl-sheet): enough for its shadow and the hover lift's bigger
+   one (0 26px 44px -14px, raised 8px), and the focus ring */
+const PAD_X = 32
+const PAD_TOP = 16
+const PAD_BOTTOM = 60
+const isLite = () => typeof document !== "undefined" && document.documentElement.classList.contains("lite")
 
 const CSS =
-  ".ffl-root{position:relative;overflow:hidden;width:100%;background:var(--ffl-bg);color:#dff3f6;font-family:ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate}" +
+  // the stage is its own island: nothing that moves inside it makes the browser lay out or repaint anything outside
+  ".ffl-root{position:relative;overflow:hidden;width:100%;background:var(--ffl-bg);color:#dff3f6;font-family:ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate;contain:layout paint}" +
   ".ffl-root img{max-width:none}" +
   ".ffl-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(52% 46% at 50% 47%,color-mix(in srgb,var(--ffl-tint) 13%,transparent),transparent 72%)}" +
   ".ffl-rig{position:absolute;inset:0;perspective:1900px}" +
-  ".ffl-shell{position:absolute;left:0;top:0;perspective:2600px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+  // the tilt pivots on the middle of the stage; the transform written each frame carries that point itself (see paint)
+  ".ffl-shell{position:absolute;left:0;top:0;perspective:2600px;transform-origin:0 0;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
   ".ffl-back{position:absolute;inset:0;z-index:1;border-radius:3px 11px 11px 3px;background:linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 46%,#06222b),#082a35 34%,#061d27 70%,color-mix(in srgb,var(--ffl-tint) 52%,#06222b));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 46%,transparent),0 40px 80px -30px rgba(0,0,0,.8)}" +
   ".ffl-tab{position:absolute;z-index:1;left:100%;top:52%;width:3.6%;height:25%;margin-left:-1px;border-radius:0 7px 7px 0;background:linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 62%,#06222b),color-mix(in srgb,var(--ffl-tint) 36%,#06222b));box-shadow:inset -1px 0 0 color-mix(in srgb,var(--ffl-tint) 70%,#fff)}" +
   ".ffl-paper{position:absolute;z-index:1;border-radius:2px;background:linear-gradient(180deg,#e2ebef,#d3dfe5);box-shadow:0 0 0 1px rgba(10,40,50,.12),0 6px 16px -8px rgba(0,0,0,.5)}" +
   ".ffl-ruled:after{content:'';position:absolute;inset:9% 11% 12%;background:repeating-linear-gradient(180deg,transparent 0 3.2%,rgba(30,70,84,.11) 3.2% 3.5%)}" +
-  ".ffl-sheet{position:absolute;left:0;top:0;z-index:2}" +
+  /* a print's box reaches past the print (PAD_X, PAD_TOP, PAD_BOTTOM), so its shadow (and the hover lift's bigger one)
+     stays inside it: the box can then contain its own paint, and a moving print repaints nothing but itself. The
+     margin lets the pointer through to what is underneath. */
+  ".ffl-sheet{position:absolute;left:0;top:0;z-index:2;contain:layout paint;isolation:isolate;pointer-events:none}" +
+  ".ffl-sheet>.ffl-in{left:" + PAD_X + "px;top:" + PAD_TOP + "px;width:calc(100% - " + PAD_X * 2 + "px);height:calc(100% - " + (PAD_TOP + PAD_BOTTOM) + "px);pointer-events:auto}" +
   // own GPU layers for the moving parts, but only while they move: at rest the text keeps its normal (sharper) rendering
-  "[data-moving] .ffl-shell,[data-moving] .ffl-sheet,[data-moving] .ffl-cover,[data-moving] .ffl-bclip{will-change:transform}" +
+  "[data-moving] .ffl-shell,[data-moving] .ffl-sheet,[data-moving] .ffl-cover,[data-moving] .ffl-bclip,[data-moving] .ffl-spot{will-change:transform}" +
+  "[data-moving] .ffl-glare{will-change:opacity}" +
   ".ffl-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--ffl-m);background:var(--ffl-paper);border-radius:2px;box-shadow:0 0 0 1px rgba(10,40,50,.16),0 10px 24px -10px rgba(0,0,0,.62);transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s}" +
   ".ffl-photo{position:relative;flex:1 1 0;min-height:0;overflow:hidden;contain:paint;background:#0c2a33}" +
   ".ffl-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}" +
@@ -275,13 +289,19 @@ const CSS =
   ".ffl-det{grid-column:1 / -1;font-size:.86em;color:#5d7077;white-space:nowrap}" +
     ".ffl-open .ffl-sheet:hover .ffl-in{transform:translateY(-8px);box-shadow:0 0 0 1px rgba(10,40,50,.14),0 26px 44px -14px rgba(0,0,0,.7)}" +
   ".ffl-cover{position:absolute;z-index:3;top:0;bottom:0;right:0;border-radius:2px 11px 11px 2px;" +
-  "background:" + COVER_TINT + ";" +
-  "-webkit-backdrop-filter:blur(7px) saturate(1.15);backdrop-filter:blur(7px) saturate(1.15);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 62%,transparent),inset 0 0 46px color-mix(in srgb,var(--ffl-tint) 20%,transparent)}" +
-  ".ffl-cover:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:" + "NOISE_URL" + ";opacity:.11;mix-blend-mode:overlay;pointer-events:none}" +
-  ".ffl-sheen{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}" +
-  // the light spot is drawn on a box twice the cover's size and moved with transform; the glare band fades with opacity
-  ".ffl-spot{position:absolute;left:-50%;top:-50%;width:200%;height:200%;background:radial-gradient(30% 23% at 50% 50%,rgba(214,250,255,.26),rgba(214,250,255,.06) 46%,transparent 70%);transform:translate3d(0,-6%,0);will-change:transform}" +
-  ".ffl-glare{position:absolute;inset:0;background:linear-gradient(100deg,transparent 22%,rgb(226,252,255) 50%,transparent 78%);opacity:0;will-change:opacity}" +
+  "background:" + COVER_TINT + ";background-color:" + UNDER_WIDE + ";" +
+  "box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 62%,transparent),inset 0 0 46px color-mix(in srgb,var(--ffl-tint) 20%,transparent)}" +
+  ".ffl-compact .ffl-cover{background-color:" + UNDER_COMPACT + "}" +
+  ".ffl-cover[data-back]{background-color:" + UNDER_BACK + "}" +
+  // grain: one small tile (GRAIN_URL, baked by scripts/bake-assets.mjs), faint, with no blend mode
+  ".ffl-cover:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:url(GRAIN_URL);background-size:128px 128px;opacity:GRAIN_OPACITY;pointer-events:none}" +
+  ".ffl-sheen{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;contain:layout paint}" +
+  /* the light spot is drawn on a box the cover's size, centred and scaled up 2x (so it covers twice the cover, the
+     reach it needs to follow the pointer, without a texture twice the cover's size), and moved with transform */
+  ".ffl-spot{position:absolute;inset:0;background:radial-gradient(30% 23% at 50% 50%,rgba(214,250,255,.26),rgba(214,250,255,.06) 46%,transparent 70%);transform:translate3d(0,-12%,0) scale(2)}" +
+  ".ffl-glare{position:absolute;inset:0;background:linear-gradient(100deg,transparent 22%,rgb(226,252,255) 50%,transparent 78%);opacity:0}" +
+  // touch screens and narrow windows: no sheen elements; the resting light spot is part of the cover's background
+  "html.lite .ffl-cover{background-image:" + FLAT_SPOT + "," + COVER_TINT + "}" +
   ".ffl-face{position:absolute;inset:0}" +
   ".ffl-head{position:absolute;left:13.5%;right:9%;top:30.5%;display:grid;row-gap:.9em;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1;color:rgba(223,243,246,.86)}" +
   ".ffl-title{margin:0 0 .25em;font-size:var(--ffl-t);font-weight:400;letter-spacing:.2em;color:#f1fbfc}" +
@@ -291,8 +311,9 @@ const CSS =
   ".ffl-foot p{margin:0;flex:none;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1;color:rgba(223,243,246,.8)}" +
   ".ffl-mark{flex:0 1 54%;min-width:0;height:auto;display:block;overflow:visible}" +
   ".ffl-spine{position:absolute;z-index:4;left:0;top:0;bottom:0;border-radius:3px 0 0 3px;pointer-events:none;background:linear-gradient(90deg,rgba(246,252,252,.92),rgba(196,232,236,.62) 30%,rgba(238,249,250,.74) 34%,rgba(160,216,223,.5) 63%,rgba(230,247,249,.6) 67%,rgba(120,196,206,.36));box-shadow:inset 1px 0 0 rgba(250,254,254,.8),-10px 0 26px -12px rgba(190,236,241,.4)}" +
-  ".ffl-pclip{position:absolute;left:5.6%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}" +
-  ".ffl-bclip{position:absolute;z-index:9;left:0;top:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}" +
+  // the clips' shadows are pre-blurred images inside each clip's SVG (SHADOW in assets/baked), so they move with it
+  ".ffl-pclip{position:absolute;left:5.6%;overflow:visible;pointer-events:none}" +
+  ".ffl-bclip{position:absolute;z-index:9;left:0;top:0;overflow:visible;pointer-events:none}" +
   ".ffl-hint{position:absolute;left:0;right:0;margin:0 auto;width:max-content;display:flex;align-items:center;gap:.9em;padding:0 14px;border:0;background:none;cursor:pointer;color:rgba(223,243,246,.62);font:inherit;font-size:10px;line-height:1;letter-spacing:.3em;text-transform:uppercase;border-radius:999px;transition:color .25s}" +
   ".ffl-hint:hover{color:#f1fbfc}" +
   ".ffl-hint:focus-visible{outline:1px solid color-mix(in srgb,var(--ffl-tint) 80%,#fff);outline-offset:2px}" +
@@ -302,14 +323,13 @@ const CSS =
   ".ffl-photo>.ffl-pv{position:absolute;inset:0}" +
   ".ffl-sheet.ffl-gone{visibility:hidden}" +
   ".ffl-root.ffl-compact .ffl-cap{grid-template-columns:1fr}.ffl-root.ffl-compact .ffl-code{grid-row:1;font-size:.72em}.ffl-root.ffl-compact .ffl-name,.ffl-root.ffl-compact .ffl-det{white-space:normal}" +
-  // phones and touch screens: the cover is one flat, opaque layer of frosted plastic, with no backdrop blur and no grain
-  // or sheen elements; its tint, the resting light spot and the grain are all backgrounds of the one layer
-  "@media " + FLAT_MQ + "{.ffl-cover{-webkit-backdrop-filter:none;backdrop-filter:none;" +
-  "background:" + FLAT_SPOT + "," + (FLAT_GRAIN ? NOISE_FLAT + "," : "") + COVER_TINT + ";background-color:" + FLAT_FRONT + "}" +
-  ".ffl-cover[data-back]{background-color:" + FLAT_BACK + "}.ffl-cover:before{content:none}}" +
   "@media (prefers-reduced-motion:reduce){.ffl-in,.ffl-hint{transition:none}.ffl-open .ffl-sheet:hover .ffl-in,.ffl-open button.ffl-in:focus-visible{transform:none}}"
 
-const STYLE = CSS.replace("NOISE_URL", NOISE)
+/* The old grain was white fractal noise at .55 alpha, at .11 opacity in overlay blend. Over the dark cover (about 10%
+   grey) overlay brightens by about value x alpha, where a plain layer adds alpha x (1 - value): the same average lift
+   comes from about a ninth of the opacity. */
+const GRAIN_OPACITY = ".012"
+const STYLE = CSS.replace("GRAIN_URL", GRAIN).replace("GRAIN_OPACITY", GRAIN_OPACITY)
 
 export function FrostedFolderLookbook({
   title = "File 01",
@@ -345,20 +365,19 @@ export function FrostedFolderLookbook({
   const faceRef = React.useRef(null as HTMLDivElement | null)
   const bclipRef = React.useRef(null as SVGSVGElement | null)
   const sheetRefs = React.useRef([] as (HTMLDivElement | null)[])
-  const gradRef = React.useRef(null as SVGLinearGradientElement | null)
-  const lightRef = React.useRef(null as SVGFEDistantLightElement | null)
+  const metalRefs = React.useRef([] as (SVGPathElement | null)[])
   const glossRef = React.useRef(null as SVGRectElement | null)
   const spotRef = React.useRef(null as HTMLDivElement | null)
   const glareRef = React.useRef(null as HTMLDivElement | null)
   const m = React.useRef({
     L: null as Layout | null, S: restState(n, defaultOpen), open: defaultOpen, raf: 0, last: 0, reduced: false,
     mx: 0, my: 0, tx: 0, ty: 0, vx: 0, vy: 0, hover: 0, lift: 0, vl: 0,
-    rot: [] as number[], suspended: false, ga: 18, gx: "0.0", az: "235.0", back: false, origin: "",
-    rect: null as DOMRect | null, flat: false,
+    rot: [] as number[], suspended: false, metal: "", gx: "0.0", back: false, front: "",
+    rect: null as DOMRect | null, flat: false, hidden: false,
   })
   m.current.suspended = suspended
-  // phones and touch screens: the folder doesn't tilt, and the cover is one flat layer (see FLAT_MQ)
-  const [flat, setFlat] = React.useState(() => typeof window !== "undefined" && window.matchMedia(FLAT_MQ).matches)
+  // touch screens and narrow windows (html.lite): the folder doesn't tilt and the light spot doesn't move
+  const [flat, setFlat] = React.useState(isLite)
   m.current.flat = flat
   const btnRefs = React.useRef([] as (HTMLButtonElement | null)[])
 
@@ -383,26 +402,29 @@ export function FrostedFolderLookbook({
     if (!lay || !shell || !cover) return
     const P = pose(lay, s.S, s.lift)
     const amp = 10 - 7.5 * (P.angle / 180)
-    const origin = (lay.W / 2 - P.bx).toFixed(1) + "px " + (lay.cy - P.by).toFixed(1) + "px"
-    if (origin !== s.origin) {
-      s.origin = origin
-      shell.style.transformOrigin = origin
-    }
+    /* Only transform and opacity are written per frame. The tilt turns the folder about the middle of the stage, which
+       moves as the cover opens: rather than a new transform-origin each frame, the transform moves that point to the
+       origin, turns, and moves it back (the same result; the shell's transform-origin stays 0 0). */
     shell.style.transform = s.flat
       ? "translate3d(" + P.bx.toFixed(2) + "px," + P.by.toFixed(2) + "px,0)"
-      : "translate3d(" + P.bx.toFixed(2) + "px," + P.by.toFixed(2) + "px,0) rotateX(" + (-s.ty * amp).toFixed(3) + "deg) rotateY(" + (s.tx * amp).toFixed(3) + "deg)"
+      : "translate3d(" + (lay.W / 2).toFixed(2) + "px," + lay.cy.toFixed(2) + "px,0) rotateX(" + (-s.ty * amp).toFixed(3) + "deg) rotateY(" + (s.tx * amp).toFixed(3) + "deg) translate3d(" +
+        (P.bx - lay.W / 2).toFixed(2) + "px," + (P.by - lay.cy).toFixed(2) + "px,0)"
     if (!s.flat) {
-      // the light spot sits at (50 + 40tx)%, (38 + 34ty)% of the cover; its box is twice the cover, so halve the shift
-      if (spotRef.current) spotRef.current.style.transform = "translate3d(" + (s.tx * 20).toFixed(2) + "%," + (-6 + s.ty * 17).toFixed(2) + "%,0)"
+      // the light spot sits at (50 + 40tx)%, (38 + 34ty)% of the cover; its box is the cover's size, scaled 2x about its middle
+      if (spotRef.current) spotRef.current.style.transform = "translate3d(" + (s.tx * 40).toFixed(2) + "%," + (-12 + s.ty * 34).toFixed(2) + "%,0) scale(2)"
       if (glareRef.current) glareRef.current.style.opacity = P.flash.toFixed(3)
     }
     cover.style.transform = "rotateY(" + (-P.angle).toFixed(2) + "deg)"
-    // marks the cover once it has turned past edge-on, where the flat phone cover changes its backing colour unseen
+    // these two change once per swing, at edge-on (90deg), where neither shows: the cover's backing colour (the prints
+    // behind it, or the table) and which is on top, the prints or the opened cover
     if (!P.front !== s.back) {
       s.back = !P.front
       if (s.back) cover.setAttribute("data-back", "")
       else cover.removeAttribute("data-back")
     }
+    const z = P.front ? "2" : "6"
+    const restack = z !== s.front
+    s.front = z
     if (faceRef.current) faceRef.current.style.opacity = P.front ? "1" : "0"
     for (let i = 0; i < P.prints.length; i++) {
       const el = sheetRefs.current[i]
@@ -411,25 +433,28 @@ export function FrostedFolderLookbook({
       s.rot[i] = q.r
       // inside the folder the prints sit deeper than the cover, so they slide a little against it as it tilts
       const deep = (1 - Math.max(0, Math.min(1, q.p))) * lay.fw * 0.007 * (1 + i * 0.2)
+      // (the print's box reaches past the print, so its corner sits that much further up and left)
       el.style.transform =
-        "translate3d(" + (q.x - lay.pw / 2 - P.bx - s.tx * deep).toFixed(2) + "px," + (q.y - lay.ph / 2 - P.by - s.ty * deep).toFixed(2) + "px,0) rotate(" + q.r.toFixed(3) + "deg)"
-      el.style.zIndex = P.front ? "2" : "6"
+        "translate3d(" + (q.x - lay.pw / 2 - PAD_X - P.bx - s.tx * deep).toFixed(2) + "px," + (q.y - lay.ph / 2 - PAD_TOP - P.by - s.ty * deep).toFixed(2) + "px,0) rotate(" + q.r.toFixed(3) + "deg)"
+      if (restack) el.style.zIndex = z
     }
     // the clip lies on the table, not on the folder: take the folder's own travel back out
     const bc = bclipRef.current
     if (bc) bc.style.transform = "translate3d(" + (P.clip.x - lay.jaw.x - (P.bx - lay.closed.x)).toFixed(2) + "px," + (P.clip.y - lay.jaw.y).toFixed(2) + "px,0) rotate(" + P.clip.r.toFixed(2) + "deg)"
-    // the metal follows the light
-    // (the paper clip's gradient re-renders the clip and its shadow, so only rewrite it once it has turned a visible amount)
-    const ga = 18 + s.tx * 50 + s.ty * 24
-    if (gradRef.current && Math.abs(ga - s.ga) > 0.75) {
-      s.ga = ga
-      gradRef.current.setAttribute("gradientTransform", "rotate(" + ga.toFixed(1) + " .5 .5)")
-    }
-    // (these three only write when the tilt has changed them, so a still or flat folder does no work here)
-    const az = (235 + s.tx * 70).toFixed(1)
-    if (lightRef.current && az !== s.az) {
-      s.az = az
-      lightRef.current.setAttribute("azimuth", az)
+    /* the metal follows the light: the paper clip's gradient turns with the tilt (18deg at rest). The clip is drawn at
+       five fixed angles; the copy below the current angle shows fully and the one above fades in over it by opacity.
+       (Both only write when the tilt has changed them, so a still or flat folder does no work here.) */
+    const ga = Math.max(CLIP_ANGLES[0], Math.min(CLIP_ANGLES[4], 18 + s.tx * 50 + s.ty * 24))
+    let k = 0
+    while (k < 3 && ga >= CLIP_ANGLES[k + 1]) k++
+    const t = (ga - CLIP_ANGLES[k]) / (CLIP_ANGLES[k + 1] - CLIP_ANGLES[k])
+    const metal = k + ":" + t.toFixed(2)
+    if (metal !== s.metal) {
+      s.metal = metal
+      for (let j = 0; j < 5; j++) {
+        const el = metalRefs.current[j]
+        if (el) el.style.opacity = j === k ? "1" : j === k + 1 ? t.toFixed(2) : "0"
+      }
     }
     const gx = (s.tx * 9).toFixed(1)
     if (glossRef.current && gx !== s.gx) {
@@ -440,10 +465,16 @@ export function FrostedFolderLookbook({
 
   const kick = React.useCallback(() => {
     const s = m.current
-    if (s.raf) return
+    // nothing runs while the tab is hidden or the folder is off screen; it picks up where it was when it shows again
+    if (s.raf || s.hidden) return
     s.last = 0
     rootRef.current?.setAttribute("data-moving", "")
     const tick = () => {
+      if (s.hidden) {
+        s.raf = 0
+        rootRef.current?.removeAttribute("data-moving")
+        return
+      }
       const now = performance.now()
       const dt = s.last ? Math.min(100, now - s.last) : 16
       s.last = now
@@ -486,18 +517,35 @@ export function FrostedFolderLookbook({
       kick()
     }
     mq.addEventListener("change", onMq)
-    const fq = window.matchMedia(FLAT_MQ)
-    const onFq = () => {
-      m.current.flat = fq.matches
-      setFlat(fq.matches)
+    // index.html keeps html.lite up to date and says so with a "litechange" event
+    const onLite = () => {
+      const lite = isLite()
+      if (lite === m.current.flat) return
+      m.current.flat = lite
+      setFlat(lite)
       kick()
     }
-    fq.addEventListener("change", onFq)
-    // the pointer maths needs the stage's place on screen: keep it from resizes and scrolls, not from a layout read per move
+    window.addEventListener("litechange", onLite)
+    onLite()
+    // pause when the tab is hidden or the folder is scrolled away, and carry on when it's back
+    let offscreen = false
+    const onShow = () => {
+      const hidden = document.hidden || offscreen
+      if (hidden === m.current.hidden) return
+      m.current.hidden = hidden
+      if (!hidden) kick()
+    }
+    document.addEventListener("visibilitychange", onShow)
+    const io = new IntersectionObserver((entries) => {
+      offscreen = !entries[entries.length - 1].isIntersecting
+      onShow()
+    })
+    io.observe(el)
+    // the pointer maths needs the stage's place on screen: it's read on resize and when the pointer comes in, not per move
     const measure = () => {
       m.current.rect = el.getBoundingClientRect()
     }
-    window.addEventListener("scroll", measure, { passive: true, capture: true })
+    el.addEventListener("pointerenter", measure, { passive: true })
     const ro = new ResizeObserver((entries) => {
       measure()
       const r = entries[0].contentRect
@@ -510,9 +558,11 @@ export function FrostedFolderLookbook({
     ro.observe(el)
     return () => {
       ro.disconnect()
-      window.removeEventListener("scroll", measure, { capture: true })
+      io.disconnect()
+      el.removeEventListener("pointerenter", measure)
+      document.removeEventListener("visibilitychange", onShow)
+      window.removeEventListener("litechange", onLite)
       mq.removeEventListener("change", onMq)
-      fq.removeEventListener("change", onFq)
       cancelAnimationFrame(m.current.raf)
       m.current.raf = 0
     }
@@ -556,7 +606,7 @@ export function FrostedFolderLookbook({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !m.current.suspended) toggle(false)
     }
-    document.addEventListener("keydown", onKey)
+    document.addEventListener("keydown", onKey, { passive: true })
     return () => document.removeEventListener("keydown", onKey)
   }, [open, toggle])
 
@@ -638,7 +688,12 @@ export function FrostedFolderLookbook({
                 sheetRefs.current[i] = el
               }}
               className={"ffl-sheet" + (hiddenSheet === i ? " ffl-gone" : "")}
-              style={{ width: pw, height: L ? L.ph : 0 }}
+              // the box is taller below the print than above, so it turns about the print's centre, not its own
+              style={{
+                width: pw + PAD_X * 2,
+                height: (L ? L.ph : 0) + PAD_TOP + PAD_BOTTOM,
+                transformOrigin: PAD_X + pw / 2 + "px " + (PAD_TOP + (L ? L.ph : 0) / 2) + "px",
+              }}
               aria-hidden={!open}
               onClick={(e) => {
                 if (m.current.open) e.stopPropagation()
@@ -700,23 +755,12 @@ export function FrostedFolderLookbook({
                         <stop offset=".56" stopColor="#f4fdff" />
                         <stop offset="1" stopColor="#7fa3ad" />
                       </linearGradient>
-                      <filter id={uid + "f"} x="-8%" y="-30%" width="116%" height="160%" colorInterpolationFilters="sRGB">
-                        <feTurbulence type="fractalNoise" baseFrequency="0.016 0.03" numOctaves="2" seed="4" result="n" />
-                        <feDisplacementMap in="SourceGraphic" in2="n" scale="24" xChannelSelector="R" yChannelSelector="G" result="d" />
-                        <feGaussianBlur in="d" stdDeviation="1.5" result="b" />
-                        <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6" result="goo" />
-                        <feGaussianBlur in="goo" stdDeviation="1.6" result="h" />
-                        <feSpecularLighting in="h" surfaceScale="4" specularConstant="1.25" specularExponent="18" lightingColor="#ffffff" result="s">
-                          <feDistantLight ref={lightRef} azimuth="235" elevation="44" />
-                        </feSpecularLighting>
-                        <feComposite in="s" in2="goo" operator="in" result="sp" />
-                        <feComposite in="goo" in2="sp" operator="arithmetic" k1="0" k2="0.78" k3="0.7" k4="0" />
-                      </filter>
                     </defs>
+                    {/* chrome lettering: a gradient stroke (it used to run through a live liquid-metal SVG filter) */}
                     <text
                       x="150" y="60" textAnchor="middle" textLength="270" lengthAdjust="spacingAndGlyphs"
                       fontFamily="'Arial Black','Helvetica Neue',Impact,system-ui,sans-serif" fontWeight="900" fontStyle="italic" fontSize="60"
-                      fill="none" stroke={"url(#" + uid + "c)"} strokeWidth="4.6" strokeLinejoin="round" filter={"url(#" + uid + "f)"}
+                      fill="none" stroke={"url(#" + uid + "c)"} strokeWidth="4.6" strokeLinejoin="round"
                     >
                       {wordmark}
                     </text>
@@ -725,15 +769,31 @@ export function FrostedFolderLookbook({
               </div>
               <svg className="ffl-pclip" viewBox="0 0 24 94" width={pcH * (24 / 94)} height={pcH} style={{ top: -pcH * 0.13 }} aria-hidden="true">
                 <defs>
-                  <linearGradient ref={gradRef} id={uid + "p"} x1="0" y1="0" x2="1" y2="0" gradientTransform="rotate(18 .5 .5)">
-                    <stop offset="0" stopColor="#8fa1a6" />
-                    <stop offset=".3" stopColor="#f6fbfc" />
-                    <stop offset=".5" stopColor="#7c8d92" />
-                    <stop offset=".72" stopColor="#eef6f7" />
-                    <stop offset="1" stopColor="#6d7d82" />
-                  </linearGradient>
+                  {CLIP_ANGLES.map((a, j) => (
+                    <linearGradient key={j} id={uid + "p" + j} x1="0" y1="0" x2="1" y2="0" gradientTransform={"rotate(" + a + " .5 .5)"}>
+                      <stop offset="0" stopColor="#8fa1a6" />
+                      <stop offset=".3" stopColor="#f6fbfc" />
+                      <stop offset=".5" stopColor="#7c8d92" />
+                      <stop offset=".72" stopColor="#eef6f7" />
+                      <stop offset="1" stopColor="#6d7d82" />
+                    </linearGradient>
+                  ))}
                 </defs>
-                <path d="M9 26V72a4.5 4.5 0 0 0 9 0V12a8 8 0 0 0-16 0V80a10 10 0 0 0 20 0V30" fill="none" stroke={"url(#" + uid + "p)"} strokeWidth="2.1" strokeLinecap="round" />
+                <BakedImage b={L && L.compact ? SHADOW.pclipCompact : SHADOW.pclipWide} />
+                {CLIP_ANGLES.map((a, j) => (
+                  <path
+                    key={j}
+                    ref={(el) => {
+                      metalRefs.current[j] = el
+                    }}
+                    d="M9 26V72a4.5 4.5 0 0 0 9 0V12a8 8 0 0 0-16 0V80a10 10 0 0 0 20 0V30"
+                    fill="none"
+                    stroke={"url(#" + uid + "p" + j + ")"}
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    style={{ opacity: a === 18 ? 1 : 0 }}
+                  />
+                ))}
               </svg>
             </div>
           </div>
@@ -767,6 +827,7 @@ export function FrostedFolderLookbook({
                 <path d="M76 5h30a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H76z" />
               </clipPath>
             </defs>
+            <BakedImage b={L && L.compact ? SHADOW.bclipCompact : SHADOW.bclipWide} />
             <path d="M80 15C60 19 46 27 31 23.5a9 9 0 1 0 0 17C46 37 60 45 80 49" fill="none" stroke={"url(#" + uid + "w)"} strokeWidth="2.6" strokeLinecap="round" />
             <path d="M76 5h30a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H76z" fill={"url(#" + uid + "b)"} />
             <g clipPath={"url(#" + uid + "k)"}>

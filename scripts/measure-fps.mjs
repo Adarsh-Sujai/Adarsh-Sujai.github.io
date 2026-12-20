@@ -11,7 +11,10 @@ const url = process.argv[3] || "http://localhost:4179/"
 const runs = Number(process.env.RUNS || 3) // RUNS=0 only takes the screenshots
 const throttle = Number(process.env.THROTTLE || 4) // desktop CPU slow-down
 const only = process.env.ONLY || "" // "desktop" or "phone" to run one side
-const extraCss = process.env.CSS || "" // extra CSS injected into every page, for A/B tests without a rebuild
+const extraCss = process.env.CSS || ""
+// MAC=webkit runs the desktop cases in WebKit at 1440x900 @2x (the Mac Safari stand-in; no CPU slow-down there)
+const mac = process.env.MAC === "webkit"
+const takeShots = process.env.SHOTS !== "0" // SHOTS=0 skips the at-rest screenshots // extra CSS injected into every page, for A/B tests without a rebuild
 const outDir = fileURLToPath(new URL(`../reports/${process.env.OUT || "01-measure"}/${label}/`, import.meta.url)) // OUT=02-measure for a later round
 await mkdir(outDir, { recursive: true })
 
@@ -49,6 +52,31 @@ function stats(gaps) {
 }
 
 const settle = (page, ms) => page.waitForTimeout(ms)
+
+// idle: frame gaps over 2 s with nothing moving, and how many rAF callbacks the page itself scheduled meanwhile
+// (wraps requestAnimationFrame; the recorder's own callbacks are not counted)
+const idle = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((done) => {
+        const orig = window.requestAnimationFrame
+        let pageCalls = 0
+        window.requestAnimationFrame = (cb) => (pageCalls++, orig(cb))
+        const gaps = []
+        let last = 0
+        const t0 = performance.now()
+        const f = (now) => {
+          if (last) gaps.push(now - last)
+          last = now
+          if (now - t0 < 2000) orig(f)
+          else {
+            window.requestAnimationFrame = orig
+            done({ gaps, pageCalls })
+          }
+        }
+        orig(f)
+      }),
+  ).then(({ gaps, pageCalls }) => ({ ...stats(gaps), pageRaf: pageCalls }))
 const ready = (page) => (extraCss ? page.addStyleTag({ content: extraCss }) : Promise.resolve()).then(() => page.waitForSelector(".ffl-rig[style*='visible']").then(() => page.evaluate(() => document.fonts.ready.then(() => 1))))
 
 // waits until nothing in the folder has moved for 600 ms
@@ -100,21 +128,23 @@ async function shots(type, launch, ctxOpts, prefix) {
 }
 
 async function desktop() {
-  const browser = await chromium.launch({
+  const browser = mac ? await webkit.launch({ headless: false }) : await chromium.launch({
     channel: "msedge",
     headless: false,
     args: ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--window-position=0,0"],
   })
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: mac ? 2 : 1 })
   const page = await ctx.newPage()
-  const cdp = await ctx.newCDPSession(page)
-  const out = { tilt: [], open: [], close: [] }
+  const cdp = mac ? null : await ctx.newCDPSession(page)
+  const out = { idle: [], tilt: [], open: [], close: [] }
 
   for (let r = 0; r < runs; r++) {
     await page.goto(url)
     await ready(page)
     await settle(page, 1000)
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle })
+    if (cdp) await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle })
+    // 0. idle: nothing moving for 2 s, plus how many frames the page's own loop asked for meanwhile
+    out.idle.push(await idle(page))
     const box = await page.locator(".ffl-shell").boundingBox()
     const cx = box.x + box.width / 2
     const cy = box.y + box.height / 2
@@ -139,7 +169,7 @@ async function desktop() {
     rec2 = record(page, 2500)
     await page.click(".ffl-hint")
     out.close.push(stats(await rec2))
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 })
+    if (cdp) await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 })
   }
   await browser.close()
   return out
@@ -155,13 +185,14 @@ async function phone() {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })
   const page = await ctx.newPage()
   const cdp = phoneEdge ? await ctx.newCDPSession(page) : null
-  const out = { open: [], close: [] }
+  const out = { idle: [], open: [], close: [] }
 
   for (let r = 0; r < runs; r++) {
     await page.goto(url)
     await ready(page)
     await settle(page, 1000)
     if (cdp) await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle })
+    out.idle.push(await idle(page))
     let rec = record(page, 2500)
     await page.tap(".ffl-hint")
     out.open.push(stats(await rec))
@@ -186,9 +217,9 @@ function merge(list) {
   return o
 }
 
-const none = { tilt: [], open: [], close: [] }
-if (only !== "phone") await shots(chromium, { channel: "msedge" }, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, "desktop")
-if (only !== "desktop") await shots(webkit, {}, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, "phone")
+const none = { idle: [], tilt: [], open: [], close: [] }
+if (takeShots && only !== "phone") await shots(chromium, { channel: "msedge" }, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, "desktop")
+if (takeShots && only !== "desktop") await shots(webkit, {}, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, "phone")
 const d = only === "phone" ? none : await desktop()
 const p = only === "desktop" ? none : await phone()
 const results = {
@@ -197,15 +228,19 @@ const results = {
   runs,
   throttle,
   css: extraCss,
-  desktop: { tilt: merge(d.tilt), open: merge(d.open), close: merge(d.close) },
-  phone: { open: merge(p.open), close: merge(p.close) },
+  mac,
+  desktop: { idle: merge(d.idle), tilt: merge(d.tilt), open: merge(d.open), close: merge(d.close) },
+  phone: { idle: merge(p.idle), open: merge(p.open), close: merge(p.close) },
   raw: { desktop: d, phone: p },
 }
 await writeFile(outDir + "results.json", JSON.stringify(results, null, 2))
-const row = (name, s) => console.log(name.padEnd(22), `fps ${String(s.fps).padStart(6)}  med ${String(s.median).padStart(5)}  p95 ${String(s.p95).padStart(6)}  worst ${String(s.worst).padStart(7)}  >20ms ${s.over20}/${s.frames}`)
-row(`desktop tilt (${throttle}x CPU)`, results.desktop.tilt)
-row(`desktop open (${throttle}x CPU)`, results.desktop.open)
-row(`desktop close (${throttle}x CPU)`, results.desktop.close)
+const row = (name, s) => console.log(name.padEnd(22), `fps ${String(s.fps).padStart(6)}  med ${String(s.median).padStart(5)}  p95 ${String(s.p95).padStart(6)}  worst ${String(s.worst).padStart(7)}  >20ms ${s.over20}/${s.frames}` + (s.pageRaf !== undefined ? `  page rAF ${s.pageRaf}` : ""))
+const dl = mac ? "WebKit 2x" : `${throttle}x CPU`
+row(`desktop idle (${dl})`, results.desktop.idle)
+row(`desktop tilt (${dl})`, results.desktop.tilt)
+row(`desktop open (${dl})`, results.desktop.open)
+row(`desktop close (${dl})`, results.desktop.close)
 const ph = phoneEdge ? `Edge ${throttle}x` : "WebKit"
+row(`phone idle (${ph})`, results.phone.idle)
 row(`phone open (${ph})`, results.phone.open)
 row(`phone close (${ph})`, results.phone.close)

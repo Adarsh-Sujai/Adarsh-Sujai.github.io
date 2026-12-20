@@ -28,6 +28,23 @@
 <meta name="twitter:title" content="Adarsh K Sujai · Portfolio" />
 <meta name="twitter:description" content="Adarsh K Sujai, aspiring software developer &amp; data scientist from Kochi: projects, skills and CV." />
 <meta name="twitter:image" content="https://adarsh-sujai.github.io/og-image.png" />
+
+<!-- html.lite: touch screens and windows under 900px wide get the lighter version (no mouse tilt or moving sheen).
+     Set before the first paint and kept up to date; a change fires a "litechange" event on window. -->
+<script>
+(function () {
+  var d = document.documentElement, t = matchMedia("(hover: none) and (pointer: coarse)"), w = matchMedia("(max-width: 899.98px)")
+  function set() {
+    var on = t.matches || w.matches
+    if (on === d.classList.contains("lite")) return
+    d.classList.toggle("lite", on)
+    window.dispatchEvent(new Event("litechange"))
+  }
+  set()
+  t.addEventListener("change", set)
+  w.addEventListener("change", set)
+})()
+</script>
 </head>
 <body>
 <div id="root"></div>

@@ -1,0 +1,186 @@
+{
+  "label": "before-mac",
+  "url": "http://localhost:4179/",
+  "runs": 3,
+  "throttle": 4,
+  "css": "",
+  "mac": true,
+  "desktop": {
+    "idle": {
+      "fps": 62.2,
+      "median": 16,
+      "p95": 17,
+      "worst": 20,
+      "over20": 0,
+      "frames": 123,
+      "pageRaf": 0
+    },
+    "tilt": {
+      "fps": 2.7,
+      "median": 383,
+      "p95": 396,
+      "worst": 396,
+      "over20": 8,
+      "frames": 8
+    },
+    "open": {
+      "fps": 3.5,
+      "median": 374,
+      "p95": 441,
+      "worst": 441,
+      "over20": 6,
+      "frames": 8
+    },
+    "close": {
+      "fps": 3.6,
+      "median": 387,
+      "p95": 432,
+      "worst": 432,
+      "over20": 7,
+      "frames": 9
+    }
+  },
+  "phone": {
+    "idle": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    },
+    "open": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    },
+    "close": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    }
+  },
+  "raw": {
+    "desktop": {
+      "idle": [
+        {
+          "fps": 62.2,
+          "median": 16,
+          "p95": 17,
+          "worst": 25,
+          "over20": 1,
+          "frames": 123,
+          "pageRaf": 0
+        },
+        {
+          "fps": 62.1,
+          "median": 16,
+          "p95": 17,
+          "worst": 20,
+          "over20": 0,
+          "frames": 124,
+          "pageRaf": 0
+        },
+        {
+          "fps": 62.2,
+          "median": 16,
+          "p95": 17,
+          "worst": 17,
+          "over20": 0,
+          "frames": 123,
+          "pageRaf": 0
+        }
+      ],
+      "tilt": [
+        {
+          "fps": 2.5,
+          "median": 401,
+          "p95": 433,
+          "worst": 433,
+          "over20": 8,
+          "frames": 8
+        },
+        {
+          "fps": 2.7,
+          "median": 383,
+          "p95": 395,
+          "worst": 395,
+          "over20": 8,
+          "frames": 8
+        },
+        {
+          "fps": 2.8,
+          "median": 358,
+          "p95": 396,
+          "worst": 396,
+          "over20": 8,
+          "frames": 8
+        }
+      ],
+      "open": [
+        {
+          "fps": 3.4,
+          "median": 381,
+          "p95": 451,
+          "worst": 451,
+          "over20": 6,
+          "frames": 8
+        },
+        {
+          "fps": 3.5,
+          "median": 374,
+          "p95": 441,
+          "worst": 441,
+          "over20": 6,
+          "frames": 8
+        },
+        {
+          "fps": 3.6,
+          "median": 365,
+          "p95": 412,
+          "worst": 412,
+          "over20": 6,
+          "frames": 8
+        }
+      ],
+      "close": [
+        {
+          "fps": 3.2,
+          "median": 418,
+          "p95": 454,
+          "worst": 454,
+          "over20": 6,
+          "frames": 8
+        },
+        {
+          "fps": 3.6,
+          "median": 387,
+          "p95": 421,
+          "worst": 421,
+          "over20": 7,
+          "frames": 9
+        },
+        {
+          "fps": 3.6,
+          "median": 372,
+          "p95": 432,
+          "worst": 432,
+          "over20": 7,
+          "frames": 9
+        }
+      ]
+    },
+    "phone": {
+      "idle": [],
+      "tilt": [],
+      "open": [],
+      "close": []
+    }
+  }
+}

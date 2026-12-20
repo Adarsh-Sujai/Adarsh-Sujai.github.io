@@ -45,12 +45,12 @@ body {
 .fp-closing {
   pointer-events: none;
 }
+/* the dim behind the page: opaque, no backdrop blur. Its gradient sits on the average colour the blur used to show
+   around the page (the dark table and the blurred folder) */
 .fp-backdrop {
   position: absolute;
   inset: 0;
-  background: radial-gradient(70% 60% at 50% 45%, rgba(12, 34, 40, 0.42), rgba(3, 6, 6, 0.72));
-  -webkit-backdrop-filter: blur(9px) saturate(0.85);
-  backdrop-filter: blur(9px) saturate(0.85);
+  background: radial-gradient(70% 60% at 50% 45%, rgba(12, 34, 40, 0.42), rgba(3, 6, 6, 0.72)) rgb(25, 26, 25);
 }
 .fp-paper {
   position: absolute;
@@ -64,7 +64,6 @@ body {
     0 0 0 1px rgba(10, 40, 50, 0.16),
     0 60px 120px -40px rgba(0, 0, 0, 0.85);
   transform-origin: 50% 50%;
-  will-change: transform;
   outline: none;
 }
 /* the paper's own grain, very faint */
@@ -323,9 +322,9 @@ body {
 .fp-idx {
   font-size: 10px;
   letter-spacing: 0.2em;
-  color: var(--tint);
+  /* the tint at 75% brightness */
+  color: rgb(74, 150, 159);
   font-variant-numeric: tabular-nums;
-  filter: brightness(0.75);
 }
 .fp-btn {
   display: inline-flex;
@@ -683,8 +682,8 @@ body {
 .fp-proj-num {
   font-size: 30px;
   font-weight: 300;
-  color: var(--tint);
-  filter: brightness(0.8);
+  /* the tint at 80% brightness */
+  color: rgb(78, 160, 170);
   font-variant-numeric: tabular-nums;
 }
 .fp-proj-name {
@@ -1057,12 +1056,11 @@ body {
   display: grid;
   place-items: center;
 }
+/* opaque: the dim over the average colour the blur used to show (mostly the page) */
 .lb-back {
   position: absolute;
   inset: 0;
-  background: rgba(3, 8, 9, 0.82);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(3, 8, 9, 0.82) rgb(165, 170, 172);
   animation: lb-fade 0.25s ease-out;
 }
 .lb-fig {

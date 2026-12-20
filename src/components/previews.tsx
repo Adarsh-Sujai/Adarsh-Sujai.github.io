@@ -1,9 +1,13 @@
 import * as React from "react"
 import { portfolio } from "@/data/portfolio"
+import { DUO, SHADOW } from "@/assets/baked"
+import { BakedImage, smaller } from "@/lib/baked"
 
 /* Four "studio photos" for the prints, drawn as SVG so they stay sharp at any size.
    Each is a 300×400 flat lay on the same desaturated teal sweep, lit from the top left,
-   with paper and plastic objects on it. They fill the photo area (slice, like object-fit: cover). */
+   with paper and plastic objects on it. They fill the photo area (slice, like object-fit: cover).
+   No SVG filters: the drop shadows are pre-blurred images (SHADOW) and the teal duotone is baked into the photos (DUO),
+   both made once by scripts/bake-assets.mjs from the filters they replace. */
 
 const SANS = "ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif"
 const INK = "#12343c"
@@ -14,7 +18,7 @@ function useIds() {
   return (k: string) => u + k
 }
 
-/** Backdrop, shadow filter and paper gradient shared by every preview. */
+/** Backdrop and paper gradients shared by every preview. */
 function Studio({ id, children }: { id: (k: string) => string; children: React.ReactNode }) {
   return (
     <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style={{ display: "block" }} aria-hidden="true">
@@ -53,20 +57,6 @@ function Studio({ id, children }: { id: (k: string) => string; children: React.R
           <stop offset=".35" stopColor="#0c0e0f" />
           <stop offset="1" stopColor="#1b1f21" />
         </linearGradient>
-        <filter id={id("sh")} x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="3" dy="7" stdDeviation="6" floodColor="#020c0f" floodOpacity=".55" />
-        </filter>
-        <filter id={id("ss")} x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="1.5" dy="3" stdDeviation="2.4" floodColor="#020c0f" floodOpacity=".5" />
-        </filter>
-        <filter id={id("duo")} colorInterpolationFilters="sRGB">
-          <feColorMatrix type="saturate" values="0" />
-          <feComponentTransfer>
-            <feFuncR type="table" tableValues="0.02 0.30 0.86" />
-            <feFuncG type="table" tableValues="0.08 0.42 0.95" />
-            <feFuncB type="table" tableValues="0.10 0.46 0.96" />
-          </feComponentTransfer>
-        </filter>
       </defs>
       <rect width="300" height="400" fill={"url(#" + id("bg") + ")"} />
       {/* soft light pool on the table */}
@@ -82,7 +72,8 @@ const url = (id: (k: string) => string, k: string) => "url(#" + id(k) + ")"
 /** Paper clip, drawn upright with its top at (0,0); about 10 wide and 38 tall. */
 function PaperClip({ id, x, y, r = 0, s = 1 }: { id: (k: string) => string; x: number; y: number; r?: number; s?: number }) {
   return (
-    <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} filter={url(id, "ss")}>
+    <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+      <BakedImage b={SHADOW.clip} />
       <path d="M3.8 10.6V29.4a1.9 1.9 0 0 0 3.8 0V4.9a3.3 3.3 0 0 0-6.6 0V32.6a4.1 4.1 0 0 0 8.2 0V12.2" fill="none" stroke={url(id, "mt")} strokeWidth="1.1" strokeLinecap="round" />
     </g>
   )
@@ -100,9 +91,8 @@ export function AboutPreview() {
       <path d="M137 -4 L146 70 M163 -4 L154 70" stroke="#1b5560" strokeWidth="9" strokeLinecap="butt" />
       <path d="M137 -4 L146 70 M163 -4 L154 70" stroke="#62c8d4" strokeOpacity=".35" strokeWidth="1.2" />
       <g transform="rotate(-4 150 210)">
-        <g filter={url(id, "sh")}>
-          <rect x="54" y="66" width="192" height="270" rx="9" fill={url(id, "pp")} />
-        </g>
+        <BakedImage b={SHADOW.badge} />
+        <rect x="54" y="66" width="192" height="270" rx="9" fill={url(id, "pp")} />
         <path d="M54 75a9 9 0 0 1 9-9h174a9 9 0 0 1 9 9v27H54z" fill={INK} />
         <rect x="134" y="73" width="32" height="6" rx="3" fill="#06161a" opacity=".85" />
         <rect x="145" y="52" width="10" height="26" rx="2" fill={url(id, "mt")} />
@@ -112,7 +102,7 @@ export function AboutPreview() {
           <rect x="70" y="112" width="160" height="160" rx="3" />
         </clipPath>
         <rect x="70" y="112" width="160" height="160" rx="3" fill="#0c2a33" />
-        <image href={p.portrait} x="62" y="104" width="176" height="176" preserveAspectRatio="xMidYMid slice" clipPath={url(id, "ph")} filter={url(id, "duo")} />
+        <image href={DUO.portrait} x="62" y="104" width="176" height="176" preserveAspectRatio="none" clipPath={url(id, "ph")} />
         <rect x="70" y="112" width="160" height="160" rx="3" fill="none" stroke="#0c2a33" strokeOpacity=".25" />
         <text x="70" y="295" fontFamily={SANS} fontSize="13.5" fontWeight="600" letterSpacing="1.6" fill={INK}>{p.name.toUpperCase()}</text>
         <text x="70" y="310" fontFamily={SANS} fontSize="6.6" letterSpacing="2" fill={MUTED}>DEV · DATA SCIENCE · KOCHI</text>
@@ -137,9 +127,8 @@ function Chip({ x, y, r, label, tone, id }: { x: number; y: number; r: number; l
   const fg = tone === "paper" ? INK : "#eefafb"
   return (
     <g transform={`translate(${x} ${y}) rotate(${r})`}>
-      <g filter={url(id, "ss")}>
-        <rect x={-w / 2} y="-11" width={w} height="22" rx="11" fill={fill} />
-      </g>
+      <BakedImage b={label.length <= 2 ? SHADOW.chip2 : label.length === 3 ? SHADOW.chip3 : SHADOW.chip6} />
+      <rect x={-w / 2} y="-11" width={w} height="22" rx="11" fill={fill} />
       {tone === "teal" ? <rect x={-w / 2 + 1} y="-10" width={w - 2} height="9" rx="8" fill="#fff" opacity=".18" /> : null}
       <text x="0" y="3.6" textAnchor="middle" fontFamily={SANS} fontSize="10" fontWeight="600" letterSpacing=".6" fill={fg}>{label}</text>
     </g>
@@ -156,19 +145,20 @@ export function EducationPreview() {
   return (
     <Studio id={id}>
       {/* certificate cards stacked behind */}
-      <g transform="rotate(11 170 90)" filter={url(id, "sh")}>
+      <g transform="rotate(11 170 90)">
+        <BakedImage b={SHADOW.certA} />
         <rect x="88" y="30" width="176" height="120" rx="2" fill={url(id, "pd")} />
       </g>
-      <g transform="rotate(-9 120 100)" filter={url(id, "sh")}>
+      <g transform="rotate(-9 120 100)">
+        <BakedImage b={SHADOW.certB} />
         <rect x="34" y="44" width="176" height="120" rx="2" fill={url(id, "pp")} />
         <rect x="46" y="56" width="152" height="96" fill="none" stroke="#9fb5bc" strokeWidth=".8" />
         <rect x="70" y="72" width="104" height="5" rx="2.5" fill="#b9cbd1" />
       </g>
       {/* the degree certificate */}
       <g transform="rotate(-3 150 200)">
-        <g filter={url(id, "sh")}>
-          <rect x="30" y="104" width="240" height="176" rx="2" fill={url(id, "pp")} />
-        </g>
+        <BakedImage b={SHADOW.degree} />
+        <rect x="30" y="104" width="240" height="176" rx="2" fill={url(id, "pp")} />
         <rect x="40" y="114" width="220" height="156" fill="none" stroke="#7f9aa2" strokeWidth="1.2" />
         <rect x="44" y="118" width="212" height="148" fill="none" stroke="#7f9aa2" strokeWidth=".5" />
         <text x="150" y="144" textAnchor="middle" fontFamily="Georgia,'Times New Roman',serif" fontSize="15" letterSpacing="4.4" fill={INK}>DEGREE</text>
@@ -182,7 +172,8 @@ export function EducationPreview() {
         {/* ribbon + wax seal */}
         <path d="M206 246 L196 296 L205 289 L211 299 L216 250 Z" fill="#1d6f7a" />
         <path d="M222 246 L236 294 L226 289 L222 299 L212 250 Z" fill="#14535c" />
-        <g transform="translate(214 238)" filter={url(id, "ss")}>
+        <g transform="translate(214 238)">
+          <BakedImage b={SHADOW.seal} />
           <polygon points={seal} fill="#0f4952" />
           <circle r="17" fill="none" stroke="#62c8d4" strokeOpacity=".55" strokeWidth="1.2" />
           <circle r="13" fill="#145b65" />
@@ -223,14 +214,13 @@ export function ProjectsPreview() {
       <g transform="translate(150 356)">
         {shots.map((src, i) => (
           <g key={i} transform={`rotate(${angles[i]}) translate(0 ${lift[i]})`}>
-            <g filter={url(id, "sh")}>
-              <rect x="-50" y="-266" width="100" height="232" rx="2" fill={url(id, "pp")} />
-            </g>
+            <BakedImage b={SHADOW.fan} />
+            <rect x="-50" y="-266" width="100" height="232" rx="2" fill={url(id, "pp")} />
             <clipPath id={id("c" + i)}>
               <rect x="-43" y="-259" width="86" height="194" />
             </clipPath>
             <rect x="-43" y="-259" width="86" height="194" fill="#0c2a33" />
-            <image href={src} x="-43" y="-259" width="86" height="194" preserveAspectRatio="xMidYMin slice" clipPath={url(id, "c" + i)} filter={url(id, "duo")} />
+            <image href={smaller(src, DUO) || src} x="-43" y="-259" width="86" height="194" preserveAspectRatio="none" clipPath={url(id, "c" + i)} />
             <rect x="-43" y="-259" width="86" height="194" fill={url(id, "gl")} />
             <rect x="-43" y="-259" width="86" height="194" fill="none" stroke="#0c2a33" strokeOpacity=".22" />
             <rect x="-38" y="-54" width={28 + i * 7} height="3" rx="1.5" fill="#b9cbd1" />
@@ -239,7 +229,8 @@ export function ProjectsPreview() {
           </g>
         ))}
         {/* binder clip holding the fan */}
-        <g transform="translate(0 -24)" filter={url(id, "ss")}>
+        <g transform="translate(0 -24)">
+          <BakedImage b={SHADOW.fanClip} />
           <path d="M-11 6 C-16 20 -22 30 -30 38 M11 6 C16 20 22 30 30 38" fill="none" stroke={url(id, "mt")} strokeWidth="2.2" strokeLinecap="round" />
           <path d="M-24 -14h48a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4h-48a4 4 0 0 1-4-4v-18a4 4 0 0 1 4-4z" fill={url(id, "bk")} />
           <rect x="-12" y="-14" width="7" height="26" fill="#fff" opacity=".22" />
@@ -254,9 +245,8 @@ export function ProjectsPreview() {
 function Tile({ id, x, y, r, children }: { id: (k: string) => string; x: number; y: number; r: number; children: React.ReactNode }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${r})`}>
-      <g filter={url(id, "sh")}>
-        <rect x="-27" y="-27" width="54" height="54" rx="11" fill="#1c5761" />
-      </g>
+      <BakedImage b={SHADOW.tile} />
+      <rect x="-27" y="-27" width="54" height="54" rx="11" fill="#1c5761" />
       <rect x="-27" y="-27" width="54" height="54" rx="11" fill={url(id, "pl")} />
       <rect x="-26" y="-26" width="52" height="52" rx="10" fill="none" stroke="#bff0f5" strokeOpacity=".45" />
       <path d="M-22 -16a8 8 0 0 1 8-8h28" stroke="#fff" strokeOpacity=".45" strokeWidth="1.4" fill="none" strokeLinecap="round" />
@@ -274,9 +264,8 @@ export function ContactPreview() {
     <Studio id={id}>
       {/* envelope */}
       <g transform="rotate(6 150 250)">
-        <g filter={url(id, "sh")}>
-          <rect x="26" y="176" width="248" height="152" rx="3" fill={url(id, "pd")} />
-        </g>
+        <BakedImage b={SHADOW.envelope} />
+        <rect x="26" y="176" width="248" height="152" rx="3" fill={url(id, "pd")} />
         <path d="M26 179 L150 262 L274 179" fill="none" stroke="#9fb5bc" strokeWidth="1.1" />
         <path d="M26 328 L122 244 M274 328 L178 244" fill="none" stroke="#b5c6cc" strokeWidth=".8" />
         <rect x="234" y="188" width="28" height="32" fill="#2f8f9b" />
@@ -284,10 +273,9 @@ export function ContactPreview() {
       </g>
       {/* folded CV */}
       <g transform="rotate(-9 96 120)">
-        <g filter={url(id, "sh")}>
-          <path d="M34 34h124v88H34z" fill="#eef4f6" />
-          <path d="M34 122h124l-4 84H38z" fill="#dbe6ea" />
-        </g>
+        <BakedImage b={SHADOW.cv} />
+        <path d="M34 34h124v88H34z" fill="#eef4f6" />
+        <path d="M34 122h124l-4 84H38z" fill="#dbe6ea" />
         <path d="M34 122h124" stroke="#a9bcc2" strokeWidth=".8" />
         <path d="M34 122h124l-4 10H38z" fill="#062027" opacity=".08" />
         <text x="50" y="92" fontFamily={SANS} fontSize="44" fontWeight="700" letterSpacing="2" fill={INK}>CV</text>
@@ -306,9 +294,8 @@ export function ContactPreview() {
       </Tile>
       {/* business card */}
       <g transform="rotate(-5 170 290)">
-        <g filter={url(id, "sh")}>
-          <rect x="96" y="246" width="164" height="94" rx="3" fill={url(id, "pp")} />
-        </g>
+        <BakedImage b={SHADOW.card} />
+        <rect x="96" y="246" width="164" height="94" rx="3" fill={url(id, "pp")} />
         <rect x="96" y="246" width="6" height="94" fill="#2f8f9b" />
         <text x="114" y="276" fontFamily={SANS} fontSize="10.5" fontWeight="600" letterSpacing="1.6" fill={INK}>{portfolio.name.toUpperCase()}</text>
         <text x="114" y="288" fontFamily={SANS} fontSize="5.4" letterSpacing="1.8" fill={MUTED}>DEVELOPER &amp; DATA SCIENTIST</text>

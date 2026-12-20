@@ -1,12 +1,20 @@
 import * as React from "react"
 import { portfolio, type Project, type Stat } from "@/data/portfolio"
 import { Marked, ext } from "@/lib/markup"
+import { SMALL } from "@/assets/baked"
+import { smaller } from "@/lib/baked"
 import { FactGlyph, GitHubMark, LinkedInMark, MailMark, PaperClipSvg, BinderClipSvg } from "@/components/icons"
 
 export type Zoom = (images: string[], index: number, title: string) => void
 type PageProps = { onZoom: Zoom; scroller: React.RefObject<HTMLDivElement | null> }
 
 const p = portfolio
+
+/** srcset with the baked smaller copy (scripts/bake-assets.mjs) next to the original */
+const srcSet = (src: string, full: number, small: number) => {
+  const s = smaller(src, SMALL)
+  return s ? `${s} ${small}w, ${src} ${full}w` : undefined
+}
 
 function Stamp({ children, as: Tag = "h3" }: { children: React.ReactNode; as?: "h2" | "h3" }) {
   return <Tag className="fp-stamp">{children}</Tag>
@@ -37,7 +45,17 @@ export function AboutPage(_: PageProps) {
         <div className="fp-id">
           <figure className="fp-polaroid fp-portrait">
             <PaperClipSvg className="fp-polaroid-clip" height={62} />
-            <img className="fp-raw" src={p.portrait} alt={"Portrait of " + p.name} width={1000} height={1094} decoding="async" />
+            <img
+              className="fp-raw"
+              src={p.portrait}
+              srcSet={srcSet(p.portrait, 1000, 700)}
+              sizes="(max-width: 720px) 132px, 230px"
+              alt={"Portrait of " + p.name}
+              width={1000}
+              height={1094}
+              loading="lazy"
+              decoding="async"
+            />
             <figcaption>{p.firstName} · {p.location.split(",")[0]}</figcaption>
           </figure>
           <div className="fp-id-text">
@@ -196,7 +214,7 @@ function ProjectEntry({ pr, i, onZoom }: { pr: Project; i: number; onZoom: Zoom 
             aria-label={`Enlarge screenshot ${k + 1} of ${pr.images.length}: ${pr.name}`}
           >
             {k === 1 ? <PaperClipSvg className="fp-shot-clip" height={40} /> : null}
-            <img src={src} alt="" width={600} height={1351} loading="lazy" decoding="async" />
+            <img src={src} srcSet={srcSet(src, 600, 300)} sizes="(max-width: 720px) 84px, 96px" alt="" width={600} height={1351} loading="lazy" decoding="async" />
           </button>
         ))}
       </div>
@@ -312,7 +330,16 @@ export function ContactPage(_: PageProps) {
           <div className="fp-cv">
             <a className="fp-cv-sheet" href={p.cvUrl} {...ext} aria-label="Open CV, first page preview (opens in a new tab)">
               <PaperClipSvg className="fp-cv-clip" height={54} />
-              <img src={p.cvPreview} alt="" width={935} height={1210} loading="lazy" decoding="async" />
+              <img
+                src={p.cvPreview}
+                srcSet={p.cvPreview.replace(".webp", "-540.webp") + " 540w, " + p.cvPreview + " 935w"}
+                sizes="180px"
+                alt=""
+                width={935}
+                height={1210}
+                loading="lazy"
+                decoding="async"
+              />
             </a>
             <div className="fp-cv-actions">
               <a className="fp-btn fp-btn-solid" href={p.cvUrl} {...ext}>

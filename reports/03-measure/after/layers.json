@@ -1,0 +1,444 @@
+{
+  "label": "after",
+  "url": "http://localhost:4173/",
+  "unit": "css",
+  "dpr": 3,
+  "points": {
+    "closed": {
+      "count": 10,
+      "totalMB": 37.9,
+      "largest": {
+        "el": "#document",
+        "w": 390,
+        "h": 844,
+        "mb": 11.3,
+        "id": "14"
+      },
+      "layers": [
+        {
+          "el": "#document",
+          "w": 390,
+          "h": 844,
+          "mb": 11.3,
+          "id": "14"
+        },
+        {
+          "el": "div.ffl-shell",
+          "w": 506,
+          "h": 614,
+          "mb": 10.67,
+          "id": "16"
+        },
+        {
+          "el": "div.ffl-cover",
+          "w": 304,
+          "h": 452,
+          "mb": 4.72,
+          "id": "21"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "17"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "18"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "19"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "20"
+        },
+        {
+          "el": "div.ffl-spine",
+          "w": 77,
+          "h": 488,
+          "mb": 1.29,
+          "id": "22"
+        },
+        {
+          "el": "svg.ffl-bclip",
+          "w": 124,
+          "h": 100,
+          "mb": 0.43,
+          "id": "23"
+        },
+        {
+          "el": "(no element)",
+          "w": 0,
+          "h": 0,
+          "mb": 0,
+          "id": "12"
+        }
+      ]
+    },
+    "open": {
+      "count": 10,
+      "totalMB": 37.9,
+      "largest": {
+        "el": "#document",
+        "w": 390,
+        "h": 844,
+        "mb": 11.3,
+        "id": "14"
+      },
+      "layers": [
+        {
+          "el": "#document",
+          "w": 390,
+          "h": 844,
+          "mb": 11.3,
+          "id": "14"
+        },
+        {
+          "el": "div.ffl-shell",
+          "w": 506,
+          "h": 614,
+          "mb": 10.67,
+          "id": "16"
+        },
+        {
+          "el": "div.ffl-cover",
+          "w": 304,
+          "h": 452,
+          "mb": 4.72,
+          "id": "21"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "17"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "18"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "19"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "20"
+        },
+        {
+          "el": "div.ffl-spine",
+          "w": 77,
+          "h": 488,
+          "mb": 1.29,
+          "id": "22"
+        },
+        {
+          "el": "svg.ffl-bclip",
+          "w": 124,
+          "h": 100,
+          "mb": 0.43,
+          "id": "23"
+        },
+        {
+          "el": "(no element)",
+          "w": 0,
+          "h": 0,
+          "mb": 0,
+          "id": "12"
+        }
+      ]
+    },
+    "scroll1": {
+      "count": 11,
+      "totalMB": 113.8,
+      "largest": {
+        "el": "div.fp-scroll",
+        "w": 390,
+        "h": 3913,
+        "mb": 52.39,
+        "id": "30"
+      },
+      "layers": [
+        {
+          "el": "div.fp-scroll",
+          "w": 390,
+          "h": 3913,
+          "mb": 52.39,
+          "id": "30"
+        },
+        {
+          "el": "div.fp-root",
+          "w": 670,
+          "h": 1124,
+          "mb": 25.85,
+          "id": "26"
+        },
+        {
+          "el": "#document",
+          "w": 390,
+          "h": 844,
+          "mb": 11.3,
+          "id": "14"
+        },
+        {
+          "el": "div.ffl-shell",
+          "w": 506,
+          "h": 614,
+          "mb": 10.67,
+          "id": "16"
+        },
+        {
+          "el": "div.ffl-cover",
+          "w": 304,
+          "h": 452,
+          "mb": 4.72,
+          "id": "21"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "17"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "18"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "20"
+        },
+        {
+          "el": "div.ffl-spine",
+          "w": 77,
+          "h": 488,
+          "mb": 1.29,
+          "id": "22"
+        },
+        {
+          "el": "svg.ffl-bclip",
+          "w": 124,
+          "h": 100,
+          "mb": 0.43,
+          "id": "23"
+        },
+        {
+          "el": "(no element)",
+          "w": 0,
+          "h": 0,
+          "mb": 0,
+          "id": "12"
+        }
+      ]
+    },
+    "scroll2": {
+      "count": 11,
+      "totalMB": 113.8,
+      "largest": {
+        "el": "div.fp-scroll",
+        "w": 390,
+        "h": 3913,
+        "mb": 52.39,
+        "id": "30"
+      },
+      "layers": [
+        {
+          "el": "div.fp-scroll",
+          "w": 390,
+          "h": 3913,
+          "mb": 52.39,
+          "id": "30"
+        },
+        {
+          "el": "div.fp-root",
+          "w": 670,
+          "h": 1124,
+          "mb": 25.85,
+          "id": "26"
+        },
+        {
+          "el": "#document",
+          "w": 390,
+          "h": 844,
+          "mb": 11.3,
+          "id": "14"
+        },
+        {
+          "el": "div.ffl-shell",
+          "w": 506,
+          "h": 614,
+          "mb": 10.67,
+          "id": "16"
+        },
+        {
+          "el": "div.ffl-cover",
+          "w": 304,
+          "h": 452,
+          "mb": 4.72,
+          "id": "21"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "17"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "18"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "20"
+        },
+        {
+          "el": "div.ffl-spine",
+          "w": 77,
+          "h": 488,
+          "mb": 1.29,
+          "id": "22"
+        },
+        {
+          "el": "svg.ffl-bclip",
+          "w": 124,
+          "h": 100,
+          "mb": 0.43,
+          "id": "23"
+        },
+        {
+          "el": "(no element)",
+          "w": 0,
+          "h": 0,
+          "mb": 0,
+          "id": "12"
+        }
+      ]
+    },
+    "scroll3": {
+      "count": 11,
+      "totalMB": 113.8,
+      "largest": {
+        "el": "div.fp-scroll",
+        "w": 390,
+        "h": 3913,
+        "mb": 52.39,
+        "id": "30"
+      },
+      "layers": [
+        {
+          "el": "div.fp-scroll",
+          "w": 390,
+          "h": 3913,
+          "mb": 52.39,
+          "id": "30"
+        },
+        {
+          "el": "div.fp-root",
+          "w": 670,
+          "h": 1124,
+          "mb": 25.85,
+          "id": "26"
+        },
+        {
+          "el": "#document",
+          "w": 390,
+          "h": 844,
+          "mb": 11.3,
+          "id": "14"
+        },
+        {
+          "el": "div.ffl-shell",
+          "w": 506,
+          "h": 614,
+          "mb": 10.67,
+          "id": "16"
+        },
+        {
+          "el": "div.ffl-cover",
+          "w": 304,
+          "h": 452,
+          "mb": 4.72,
+          "id": "21"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "17"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "18"
+        },
+        {
+          "el": "div.ffl-sheet",
+          "w": 230,
+          "h": 302,
+          "mb": 2.38,
+          "id": "20"
+        },
+        {
+          "el": "div.ffl-spine",
+          "w": 77,
+          "h": 488,
+          "mb": 1.29,
+          "id": "22"
+        },
+        {
+          "el": "svg.ffl-bclip",
+          "w": 124,
+          "h": 100,
+          "mb": 0.43,
+          "id": "23"
+        },
+        {
+          "el": "(no element)",
+          "w": 0,
+          "h": 0,
+          "mb": 0,
+          "id": "12"
+        }
+      ]
+    }
+  }
+}

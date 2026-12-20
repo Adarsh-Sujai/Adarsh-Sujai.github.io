@@ -1,0 +1,210 @@
+{
+  "label": "before-edge20b",
+  "url": "http://localhost:4179/",
+  "runs": 5,
+  "throttle": 20,
+  "css": "",
+  "mac": false,
+  "desktop": {
+    "idle": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    },
+    "tilt": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    },
+    "open": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    },
+    "close": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    }
+  },
+  "phone": {
+    "idle": {
+      "fps": 119.5,
+      "median": 8.3,
+      "p95": 8.4,
+      "worst": 18.2,
+      "over20": 0,
+      "frames": 240,
+      "pageRaf": 0
+    },
+    "open": {
+      "fps": 49.8,
+      "median": 8.4,
+      "p95": 41.7,
+      "worst": 241.6,
+      "over20": 46,
+      "frames": 124
+    },
+    "close": {
+      "fps": 47.8,
+      "median": 24.9,
+      "p95": 41.7,
+      "worst": 116.7,
+      "over20": 55,
+      "frames": 120
+    }
+  },
+  "raw": {
+    "desktop": {
+      "idle": [],
+      "tilt": [],
+      "open": [],
+      "close": []
+    },
+    "phone": {
+      "idle": [
+        {
+          "fps": 119.5,
+          "median": 8.3,
+          "p95": 8.4,
+          "worst": 16.8,
+          "over20": 0,
+          "frames": 240,
+          "pageRaf": 0
+        },
+        {
+          "fps": 119.5,
+          "median": 8.3,
+          "p95": 8.4,
+          "worst": 18.3,
+          "over20": 0,
+          "frames": 240,
+          "pageRaf": 0
+        },
+        {
+          "fps": 119.5,
+          "median": 8.3,
+          "p95": 8.4,
+          "worst": 17.8,
+          "over20": 0,
+          "frames": 240,
+          "pageRaf": 0
+        },
+        {
+          "fps": 117.5,
+          "median": 8.3,
+          "p95": 8.4,
+          "worst": 25,
+          "over20": 2,
+          "frames": 235,
+          "pageRaf": 0
+        },
+        {
+          "fps": 119.5,
+          "median": 8.3,
+          "p95": 8.4,
+          "worst": 18.2,
+          "over20": 0,
+          "frames": 240,
+          "pageRaf": 0
+        }
+      ],
+      "open": [
+        {
+          "fps": 44.8,
+          "median": 8.4,
+          "p95": 50.1,
+          "worst": 300,
+          "over20": 43,
+          "frames": 111
+        },
+        {
+          "fps": 54.4,
+          "median": 8.4,
+          "p95": 41.7,
+          "worst": 183.3,
+          "over20": 46,
+          "frames": 135
+        },
+        {
+          "fps": 55.8,
+          "median": 8.4,
+          "p95": 41.7,
+          "worst": 183.2,
+          "over20": 46,
+          "frames": 138
+        },
+        {
+          "fps": 49.6,
+          "median": 8.4,
+          "p95": 41.7,
+          "worst": 241.6,
+          "over20": 47,
+          "frames": 122
+        },
+        {
+          "fps": 49.8,
+          "median": 8.4,
+          "p95": 41.7,
+          "worst": 241.7,
+          "over20": 44,
+          "frames": 124
+        }
+      ],
+      "close": [
+        {
+          "fps": 47.8,
+          "median": 24.9,
+          "p95": 41.7,
+          "worst": 116.7,
+          "over20": 60,
+          "frames": 120
+        },
+        {
+          "fps": 37.9,
+          "median": 25,
+          "p95": 66.7,
+          "worst": 125,
+          "over20": 55,
+          "frames": 95
+        },
+        {
+          "fps": 52.2,
+          "median": 8.4,
+          "p95": 41.7,
+          "worst": 91.7,
+          "over20": 53,
+          "frames": 131
+        },
+        {
+          "fps": 55,
+          "median": 16.6,
+          "p95": 33.4,
+          "worst": 83.3,
+          "over20": 50,
+          "frames": 138
+        },
+        {
+          "fps": 44.4,
+          "median": 24.9,
+          "p95": 50,
+          "worst": 141.8,
+          "over20": 57,
+          "frames": 111
+        }
+      ]
+    }
+  }
+}

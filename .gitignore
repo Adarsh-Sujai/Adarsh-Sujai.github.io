@@ -7,3 +7,6 @@ dist
 reports/01-measure/**/*.png
 reports/02-measure/**/*.png
 reports/02-measure/*.png
+reports/03-measure/*/*.png
+reports/03-measure/*/lighthouse-*.json
+reports/03-measure/*.png

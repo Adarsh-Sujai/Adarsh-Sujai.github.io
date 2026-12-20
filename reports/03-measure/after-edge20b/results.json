@@ -1,0 +1,210 @@
+{
+  "label": "after-edge20b",
+  "url": "http://localhost:4173/",
+  "runs": 5,
+  "throttle": 20,
+  "css": "",
+  "mac": false,
+  "desktop": {
+    "idle": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    },
+    "tilt": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    },
+    "open": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    },
+    "close": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    }
+  },
+  "phone": {
+    "idle": {
+      "fps": 118.5,
+      "median": 8.3,
+      "p95": 8.4,
+      "worst": 16.8,
+      "over20": 0,
+      "frames": 237,
+      "pageRaf": 0
+    },
+    "open": {
+      "fps": 56.4,
+      "median": 8.4,
+      "p95": 41.6,
+      "worst": 166.8,
+      "over20": 42,
+      "frames": 139
+    },
+    "close": {
+      "fps": 55.8,
+      "median": 16.6,
+      "p95": 41.6,
+      "worst": 149.9,
+      "over20": 47,
+      "frames": 140
+    }
+  },
+  "raw": {
+    "desktop": {
+      "idle": [],
+      "tilt": [],
+      "open": [],
+      "close": []
+    },
+    "phone": {
+      "idle": [
+        {
+          "fps": 120,
+          "median": 8.3,
+          "p95": 8.4,
+          "worst": 8.5,
+          "over20": 0,
+          "frames": 241,
+          "pageRaf": 0
+        },
+        {
+          "fps": 118.5,
+          "median": 8.3,
+          "p95": 8.4,
+          "worst": 16.8,
+          "over20": 0,
+          "frames": 237,
+          "pageRaf": 0
+        },
+        {
+          "fps": 118.5,
+          "median": 8.3,
+          "p95": 8.4,
+          "worst": 25.1,
+          "over20": 1,
+          "frames": 237,
+          "pageRaf": 0
+        },
+        {
+          "fps": 119.5,
+          "median": 8.3,
+          "p95": 8.4,
+          "worst": 16.7,
+          "over20": 0,
+          "frames": 239,
+          "pageRaf": 0
+        },
+        {
+          "fps": 84.6,
+          "median": 8.3,
+          "p95": 25,
+          "worst": 200.1,
+          "over20": 15,
+          "frames": 170,
+          "pageRaf": 0
+        }
+      ],
+      "open": [
+        {
+          "fps": 51.7,
+          "median": 8.4,
+          "p95": 41.7,
+          "worst": 266.7,
+          "over20": 42,
+          "frames": 128
+        },
+        {
+          "fps": 56.4,
+          "median": 8.4,
+          "p95": 33.4,
+          "worst": 233.4,
+          "over20": 45,
+          "frames": 139
+        },
+        {
+          "fps": 53.2,
+          "median": 8.4,
+          "p95": 41.6,
+          "worst": 158.3,
+          "over20": 48,
+          "frames": 132
+        },
+        {
+          "fps": 61,
+          "median": 8.4,
+          "p95": 41.6,
+          "worst": 158.3,
+          "over20": 40,
+          "frames": 151
+        },
+        {
+          "fps": 60.2,
+          "median": 8.4,
+          "p95": 41.7,
+          "worst": 166.8,
+          "over20": 40,
+          "frames": 150
+        }
+      ],
+      "close": [
+        {
+          "fps": 51.8,
+          "median": 8.4,
+          "p95": 41.7,
+          "worst": 166.6,
+          "over20": 52,
+          "frames": 130
+        },
+        {
+          "fps": 57.4,
+          "median": 16.6,
+          "p95": 41.6,
+          "worst": 91.7,
+          "over20": 45,
+          "frames": 144
+        },
+        {
+          "fps": 55.4,
+          "median": 16.6,
+          "p95": 41.6,
+          "worst": 166.7,
+          "over20": 48,
+          "frames": 139
+        },
+        {
+          "fps": 56.6,
+          "median": 16.6,
+          "p95": 33.4,
+          "worst": 149.9,
+          "over20": 46,
+          "frames": 142
+        },
+        {
+          "fps": 55.8,
+          "median": 16.6,
+          "p95": 41.6,
+          "worst": 108.3,
+          "over20": 47,
+          "frames": 140
+        }
+      ]
+    }
+  }
+}

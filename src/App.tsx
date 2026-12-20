@@ -1,8 +1,16 @@
 import * as React from "react"
 import { FrostedFolderLookbook, type FolderHandle, type FolderSheet } from "@/components/ui/frosted-folder-lookbook"
-import { FilePage } from "@/components/file-page"
-import { PREVIEWS } from "@/components/previews"
 import { portfolio } from "@/data/portfolio"
+
+/* Code-split: the first screen needs only the folder. The print previews are fetched straight away (they're behind the
+   cover until it opens, or lifts on hover) and the project pages once the browser is idle, or at once for a #link. */
+const loadPreviews = () => import("@/components/previews")
+const loadPage = () => import("@/components/file-page")
+const previews = loadPreviews()
+const FilePage = React.lazy(() => loadPage().then((m) => ({ default: m.FilePage })))
+const LazyPreview = Object.fromEntries(
+  portfolio.sections.map((s) => [s.id, React.lazy(() => previews.then((m) => ({ default: m.PREVIEWS[s.id] })))]),
+) as Record<string, React.LazyExoticComponent<() => React.JSX.Element>>
 
 const ids = portfolio.sections.map((s) => s.id as string)
 const hashIndex = () => ids.indexOf(window.location.hash.replace(/^#/, ""))
@@ -13,14 +21,24 @@ const setHash = (i: number | null, push = false) => {
 }
 
 const sheets: FolderSheet[] = portfolio.sections.map((s) => {
-  const Preview = PREVIEWS[s.id]
-  return { preview: <Preview />, alt: s.alt, code: s.code, title: s.title, detail: s.detail }
+  const Preview = LazyPreview[s.id]
+  const preview = (
+    <React.Suspense fallback={null}>
+      <Preview />
+    </React.Suspense>
+  )
+  return { preview, alt: s.alt, code: s.code, title: s.title, detail: s.detail }
 })
 
 type PageState = { index: number; open: boolean; mode: "flip" | "fade" }
 
 export default function App() {
   const initial = React.useMemo(() => hashIndex(), [])
+  // fetch the project pages when the browser has a moment, so opening a print doesn't wait for them
+  React.useEffect(() => {
+    const idle = window.requestIdleCallback || ((f: () => void) => window.setTimeout(f, 1500))
+    idle(() => void loadPage())
+  }, [])
   const folder = React.useRef<FolderHandle>(null)
   const [folderOpen, setFolderOpen] = React.useState(initial >= 0)
   const [page, setPage] = React.useState<PageState | null>(initial >= 0 ? { index: initial, open: true, mode: "fade" } : null)
@@ -108,15 +126,17 @@ export default function App() {
         />
       </div>
       {page ? (
-        <FilePage
-          index={page.index}
-          open={page.open}
-          mode={page.mode}
-          getOrigin={(i) => (folderOpen ? folder.current?.getSheet(i) ?? null : null)}
-          onRequestClose={requestClose}
-          onClosed={onClosed}
-          onNavigate={navigate}
-        />
+        <React.Suspense fallback={null}>
+          <FilePage
+            index={page.index}
+            open={page.open}
+            mode={page.mode}
+            getOrigin={(i) => (folderOpen ? folder.current?.getSheet(i) ?? null : null)}
+            onRequestClose={requestClose}
+            onClosed={onClosed}
+            onNavigate={navigate}
+          />
+        </React.Suspense>
       ) : null}
     </main>
   )
