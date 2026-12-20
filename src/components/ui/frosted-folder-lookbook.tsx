@@ -248,8 +248,10 @@ const CSS =
   ".ffl-paper{position:absolute;z-index:1;border-radius:2px;background:linear-gradient(180deg,#e2ebef,#d3dfe5);box-shadow:0 0 0 1px rgba(10,40,50,.12),0 6px 16px -8px rgba(0,0,0,.5)}" +
   ".ffl-ruled:after{content:'';position:absolute;inset:9% 11% 12%;background:repeating-linear-gradient(180deg,transparent 0 3.2%,rgba(30,70,84,.11) 3.2% 3.5%)}" +
   ".ffl-sheet{position:absolute;left:0;top:0;z-index:2}" +
+  // own GPU layers for the moving parts, but only while they move: at rest the text keeps its normal (sharper) rendering
+  "[data-moving] .ffl-shell,[data-moving] .ffl-sheet,[data-moving] .ffl-cover,[data-moving] .ffl-bclip{will-change:transform}" +
   ".ffl-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--ffl-m);background:var(--ffl-paper);border-radius:2px;box-shadow:0 0 0 1px rgba(10,40,50,.16),0 10px 24px -10px rgba(0,0,0,.62);transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s}" +
-  ".ffl-photo{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:#0c2a33}" +
+  ".ffl-photo{position:relative;flex:1 1 0;min-height:0;overflow:hidden;contain:paint;background:#0c2a33}" +
   ".ffl-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}" +
   ".ffl-cap{flex:none;display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:3px;align-items:baseline;padding-top:var(--ffl-m);color:#10242b;font-size:var(--ffl-c);line-height:1.25}" +
   ".ffl-name{font-weight:600;letter-spacing:-.005em;white-space:nowrap}" +
@@ -261,7 +263,10 @@ const CSS =
   "linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 50%,rgba(8,44,56,.5)),rgba(7,42,54,.93) 18%,rgba(4,24,36,.97) 56%,rgba(5,36,48,.93) 80%,color-mix(in srgb,var(--ffl-tint) 60%,rgba(5,34,45,.7)));" +
   "-webkit-backdrop-filter:blur(7px) saturate(1.15);backdrop-filter:blur(7px) saturate(1.15);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 62%,transparent),inset 0 0 46px color-mix(in srgb,var(--ffl-tint) 20%,transparent)}" +
   ".ffl-cover:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:" + "NOISE_URL" + ";opacity:.11;mix-blend-mode:overlay;pointer-events:none}" +
-  ".ffl-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 22%,rgba(226,252,255,var(--ffl-fl)) 50%,transparent 78%),radial-gradient(60% 46% at var(--ffl-lx) var(--ffl-ly),rgba(214,250,255,.26),rgba(214,250,255,.06) 46%,transparent 70%)}" +
+  ".ffl-sheen{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}" +
+  // the light spot is drawn on a box twice the cover's size and moved with transform; the glare band fades with opacity
+  ".ffl-spot{position:absolute;left:-50%;top:-50%;width:200%;height:200%;background:radial-gradient(30% 23% at 50% 50%,rgba(214,250,255,.26),rgba(214,250,255,.06) 46%,transparent 70%);transform:translate3d(0,-6%,0);will-change:transform}" +
+  ".ffl-glare{position:absolute;inset:0;background:linear-gradient(100deg,transparent 22%,rgb(226,252,255) 50%,transparent 78%);opacity:0;will-change:opacity}" +
   ".ffl-face{position:absolute;inset:0}" +
   ".ffl-head{position:absolute;left:13.5%;right:9%;top:30.5%;display:grid;row-gap:.9em;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1;color:rgba(223,243,246,.86)}" +
   ".ffl-title{margin:0 0 .25em;font-size:var(--ffl-t);font-weight:400;letter-spacing:.2em;color:#f1fbfc}" +
@@ -282,6 +287,9 @@ const CSS =
   ".ffl-photo>.ffl-pv{position:absolute;inset:0}" +
   ".ffl-sheet.ffl-gone{visibility:hidden}" +
   ".ffl-root.ffl-compact .ffl-cap{grid-template-columns:1fr}.ffl-root.ffl-compact .ffl-code{grid-row:1;font-size:.72em}.ffl-root.ffl-compact .ffl-name,.ffl-root.ffl-compact .ffl-det{white-space:normal}" +
+  // touch screens: the cover drops its backdrop blur while it swings, and an underlay the average colour of the prints
+  // behind it stands in for the blur; the grain uses plain opacity instead of an overlay blend (same brightness and grain)
+  "@media (hover:none),(max-width:699px){.ffl-cover[data-swing]{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(195,206,211,.96)}.ffl-cover:before{mix-blend-mode:normal;opacity:.03}}" +
   "@media (prefers-reduced-motion:reduce){.ffl-in,.ffl-hint{transition:none}.ffl-open .ffl-sheet:hover .ffl-in,.ffl-open button.ffl-in:focus-visible{transform:none}}"
 
 const STYLE = CSS.replace("NOISE_URL", NOISE)
@@ -323,10 +331,13 @@ export function FrostedFolderLookbook({
   const gradRef = React.useRef(null as SVGLinearGradientElement | null)
   const lightRef = React.useRef(null as SVGFEDistantLightElement | null)
   const glossRef = React.useRef(null as SVGRectElement | null)
+  const spotRef = React.useRef(null as HTMLDivElement | null)
+  const glareRef = React.useRef(null as HTMLDivElement | null)
   const m = React.useRef({
     L: null as Layout | null, S: restState(n, defaultOpen), open: defaultOpen, raf: 0, last: 0, reduced: false,
     mx: 0, my: 0, tx: 0, ty: 0, vx: 0, vy: 0, hover: 0, lift: 0, vl: 0,
-    rot: [] as number[], suspended: false,
+    rot: [] as number[], suspended: false, ga: 18, gx: "0.0", swing: false, origin: "",
+    rect: null as DOMRect | null,
   })
   m.current.suspended = suspended
   const btnRefs = React.useRef([] as (HTMLButtonElement | null)[])
@@ -352,13 +363,24 @@ export function FrostedFolderLookbook({
     if (!lay || !shell || !cover) return
     const P = pose(lay, s.S, s.lift)
     const amp = 10 - 7.5 * (P.angle / 180)
-    shell.style.transformOrigin = (lay.W / 2 - P.bx).toFixed(1) + "px " + (lay.cy - P.by).toFixed(1) + "px"
+    const origin = (lay.W / 2 - P.bx).toFixed(1) + "px " + (lay.cy - P.by).toFixed(1) + "px"
+    if (origin !== s.origin) {
+      s.origin = origin
+      shell.style.transformOrigin = origin
+    }
     shell.style.transform =
       "translate3d(" + P.bx.toFixed(2) + "px," + P.by.toFixed(2) + "px,0) rotateX(" + (-s.ty * amp).toFixed(3) + "deg) rotateY(" + (s.tx * amp).toFixed(3) + "deg)"
-    shell.style.setProperty("--ffl-lx", (50 + s.tx * 40).toFixed(1) + "%")
-    shell.style.setProperty("--ffl-ly", (38 + s.ty * 34).toFixed(1) + "%")
-    shell.style.setProperty("--ffl-fl", P.flash.toFixed(3))
+    // the light spot sits at (50 + 40tx)%, (38 + 34ty)% of the cover; its box is twice the cover, so halve the shift
+    if (spotRef.current) spotRef.current.style.transform = "translate3d(" + (s.tx * 20).toFixed(2) + "%," + (-6 + s.ty * 17).toFixed(2) + "%,0)"
+    if (glareRef.current) glareRef.current.style.opacity = P.flash.toFixed(3)
     cover.style.transform = "rotateY(" + (-P.angle).toFixed(2) + "deg)"
+    // marks the swing, for the touch-screen styles below (re-blurring a turning layer every frame is costly there)
+    const swing = P.angle > 0 && P.angle < 180
+    if (swing !== s.swing) {
+      s.swing = swing
+      if (swing) cover.setAttribute("data-swing", "")
+      else cover.removeAttribute("data-swing")
+    }
     if (faceRef.current) faceRef.current.style.opacity = P.front ? "1" : "0"
     for (let i = 0; i < P.prints.length; i++) {
       const el = sheetRefs.current[i]
@@ -375,15 +397,25 @@ export function FrostedFolderLookbook({
     const bc = bclipRef.current
     if (bc) bc.style.transform = "translate3d(" + (P.clip.x - lay.jaw.x - (P.bx - lay.closed.x)).toFixed(2) + "px," + (P.clip.y - lay.jaw.y).toFixed(2) + "px,0) rotate(" + P.clip.r.toFixed(2) + "deg)"
     // the metal follows the light
-    if (gradRef.current) gradRef.current.setAttribute("gradientTransform", "rotate(" + (18 + s.tx * 50 + s.ty * 24).toFixed(1) + " .5 .5)")
+    // (the paper clip's gradient re-renders the clip and its shadow, so only rewrite it once it has turned a visible amount)
+    const ga = 18 + s.tx * 50 + s.ty * 24
+    if (gradRef.current && Math.abs(ga - s.ga) > 0.75) {
+      s.ga = ga
+      gradRef.current.setAttribute("gradientTransform", "rotate(" + ga.toFixed(1) + " .5 .5)")
+    }
     if (lightRef.current) lightRef.current.setAttribute("azimuth", (235 + s.tx * 70).toFixed(1))
-    if (glossRef.current) glossRef.current.setAttribute("x", (86 + s.tx * 9).toFixed(1))
+    const gx = (s.tx * 9).toFixed(1)
+    if (glossRef.current && gx !== s.gx) {
+      s.gx = gx
+      glossRef.current.style.transform = "translateX(" + gx + "px)"
+    }
   }, [])
 
   const kick = React.useCallback(() => {
     const s = m.current
     if (s.raf) return
     s.last = 0
+    rootRef.current?.setAttribute("data-moving", "")
     const tick = () => {
       const now = performance.now()
       const dt = s.last ? Math.min(100, now - s.last) : 16
@@ -411,6 +443,7 @@ export function FrostedFolderLookbook({
       }
       paint()
       s.raf = still ? 0 : requestAnimationFrame(tick)
+      if (still) rootRef.current?.removeAttribute("data-moving")
     }
     s.raf = requestAnimationFrame(tick)
   }, [paint])
@@ -425,7 +458,13 @@ export function FrostedFolderLookbook({
       kick()
     }
     mq.addEventListener("change", onMq)
+    // the pointer maths needs the stage's place on screen: keep it from resizes and scrolls, not from a layout read per move
+    const measure = () => {
+      m.current.rect = el.getBoundingClientRect()
+    }
+    window.addEventListener("scroll", measure, { passive: true, capture: true })
     const ro = new ResizeObserver((entries) => {
+      measure()
       const r = entries[0].contentRect
       if (r.width < 10 || r.height < 10) return
       const lay = layoutFor(r.width, r.height, n)
@@ -436,6 +475,7 @@ export function FrostedFolderLookbook({
     ro.observe(el)
     return () => {
       ro.disconnect()
+      window.removeEventListener("scroll", measure, { capture: true })
       mq.removeEventListener("change", onMq)
       cancelAnimationFrame(m.current.raf)
       m.current.raf = 0
@@ -487,7 +527,7 @@ export function FrostedFolderLookbook({
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = m.current
     if (e.pointerType !== "mouse" || s.reduced || s.suspended) return
-    const r = e.currentTarget.getBoundingClientRect()
+    const r = s.rect || (s.rect = e.currentTarget.getBoundingClientRect())
     s.mx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1))
     s.my = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1))
     kick()
@@ -516,9 +556,6 @@ export function FrostedFolderLookbook({
     "--ffl-s": (L ? Math.max(7, Math.min(10.5, fw * 0.0165)) : 8).toFixed(2) + "px",
     "--ffl-c": (L ? Math.max(9.5, Math.min(13, pw * 0.056)) : 11).toFixed(2) + "px",
     "--ffl-m": (L ? Math.max(6, Math.round(pw * 0.05)) : 8) + "px",
-    "--ffl-lx": "50%",
-    "--ffl-ly": "38%",
-    "--ffl-fl": "0",
   } as React.CSSProperties
   const pcH = fh * 0.17
   const bcW = L ? L.bcW : 0
@@ -604,7 +641,10 @@ export function FrostedFolderLookbook({
             </div>
           ))}
           <div ref={coverRef} className="ffl-cover" style={{ left: SPINE * 100 + "%", transformOrigin: "0 50%" }}>
-            <div className="ffl-sheen" aria-hidden="true" />
+            <div className="ffl-sheen" aria-hidden="true">
+              <div ref={spotRef} className="ffl-spot" />
+              <div ref={glareRef} className="ffl-glare" />
+            </div>
             <div ref={faceRef} className="ffl-face">
               <div className="ffl-head">
                 <h2 className="ffl-title">{title}</h2>

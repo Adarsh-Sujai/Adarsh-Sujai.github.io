@@ -1,0 +1,138 @@
+{
+  "label": "before-12x",
+  "url": "http://localhost:4179/",
+  "runs": 3,
+  "throttle": 12,
+  "css": "",
+  "desktop": {
+    "tilt": {
+      "fps": 11.1,
+      "median": 91.6,
+      "p95": 133.3,
+      "worst": 133.4,
+      "over20": 34,
+      "frames": 34
+    },
+    "open": {
+      "fps": 60.6,
+      "median": 8.4,
+      "p95": 83.4,
+      "worst": 116.7,
+      "over20": 16,
+      "frames": 152
+    },
+    "close": {
+      "fps": 59,
+      "median": 8.4,
+      "p95": 75,
+      "worst": 125,
+      "over20": 19,
+      "frames": 148
+    }
+  },
+  "phone": {
+    "open": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    },
+    "close": {
+      "fps": 0,
+      "median": 0,
+      "p95": 0,
+      "worst": 0,
+      "over20": 0,
+      "frames": 0
+    }
+  },
+  "raw": {
+    "desktop": {
+      "tilt": [
+        {
+          "fps": 11.1,
+          "median": 91.6,
+          "p95": 100.1,
+          "worst": 108.3,
+          "over20": 34,
+          "frames": 34
+        },
+        {
+          "fps": 11.1,
+          "median": 91.7,
+          "p95": 133.3,
+          "worst": 133.4,
+          "over20": 33,
+          "frames": 34
+        },
+        {
+          "fps": 11.4,
+          "median": 83.3,
+          "p95": 141.6,
+          "worst": 158.4,
+          "over20": 35,
+          "frames": 35
+        }
+      ],
+      "open": [
+        {
+          "fps": 61,
+          "median": 8.4,
+          "p95": 83.4,
+          "worst": 133.4,
+          "over20": 17,
+          "frames": 153
+        },
+        {
+          "fps": 60.6,
+          "median": 8.4,
+          "p95": 83.4,
+          "worst": 116.7,
+          "over20": 15,
+          "frames": 152
+        },
+        {
+          "fps": 60.6,
+          "median": 8.4,
+          "p95": 75,
+          "worst": 108.4,
+          "over20": 16,
+          "frames": 152
+        }
+      ],
+      "close": [
+        {
+          "fps": 60.6,
+          "median": 8.4,
+          "p95": 75,
+          "worst": 100.1,
+          "over20": 13,
+          "frames": 152
+        },
+        {
+          "fps": 53.4,
+          "median": 8.4,
+          "p95": 75.1,
+          "worst": 141.7,
+          "over20": 24,
+          "frames": 134
+        },
+        {
+          "fps": 59,
+          "median": 8.4,
+          "p95": 75,
+          "worst": 125,
+          "over20": 19,
+          "frames": 148
+        }
+      ]
+    },
+    "phone": {
+      "tilt": [],
+      "open": [],
+      "close": []
+    }
+  }
+}

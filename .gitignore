@@ -4,3 +4,4 @@ dist
 *.log
 .DS_Store
 *.tsbuildinfo
+reports/01-measure/**/*.png
