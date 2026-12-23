@@ -17,10 +17,12 @@ html,body{margin:0;background:#090a08}
 .og-folder .ffl-hint{display:none}
 .og-folder .ffl-shell{cursor:default}
 .og-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(34% 52% at 74% 50%,rgba(98,200,212,.08),transparent 70%)}
-.og-text{position:absolute;left:640px;right:80px;top:50%;transform:translateY(-50%);font-family:"Archivo Cover","Archivo Cover Fallback",var(--sans);font-weight:500}
-.og-name{margin:0;font-size:88px;line-height:1;font-weight:500;font-stretch:112.5%;letter-spacing:-.02em;color:#f1fbfc}
-.og-rule{width:84px;height:2px;margin:32px 0 28px;background:linear-gradient(90deg,#62c8d4,transparent)}
-.og-role{margin:0;font-size:28px;line-height:1.4;color:rgba(223,243,246,.8)}
+.og-text{position:absolute;left:640px;right:96px;top:50%;transform:translateY(-50%);text-transform:uppercase}
+.og-kicker{display:flex;align-items:center;gap:16px;margin:0 0 30px;font-size:19px;letter-spacing:.42em;color:rgba(223,243,246,.66)}
+.og-kicker i{display:block;width:9px;height:9px;border-radius:50%;background:#62c8d4;box-shadow:0 0 14px #62c8d4}
+.og-name{margin:0;font-size:60px;line-height:1.08;font-weight:400;letter-spacing:.2em;color:#f1fbfc}
+.og-rule{width:84px;height:2px;margin:34px 0 28px;background:linear-gradient(90deg,#62c8d4,transparent)}
+.og-role{margin:0;font-size:18px;line-height:1.75;letter-spacing:.28em;color:rgba(223,243,246,.78)}
 `
 
 export default function OgCard() {
@@ -32,6 +34,7 @@ export default function OgCard() {
         <FrostedFolderLookbook
           title={c.title}
           subtitle={c.subtitle}
+          line={c.line}
           footer={c.footer}
           wordmark=""
           tint="#62c8d4"
@@ -43,12 +46,18 @@ export default function OgCard() {
       </div>
       <div className="og-glow" />
       <div className="og-text">
-        <h1 className="og-name">Portfolio</h1>
+        <p className="og-kicker">
+          <i />
+          Portfolio
+        </p>
+        <h1 className="og-name">
+          Adarsh
+        </h1>
         <div className="og-rule" />
         <p className="og-role">
-          Projects, skills and CV
+          Software dev &amp;
           <br />
-          Kochi
+          data scientist · Kochi
         </p>
       </div>
     </div>

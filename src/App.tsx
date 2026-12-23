@@ -30,11 +30,10 @@ const sheets: FolderSheet[] = portfolio.sections.map((s) => {
   return { preview, alt: s.alt, code: s.code, title: s.title, detail: s.detail }
 })
 
-/* The opening animation plays once per visit (tab session): not on a reload or a direct #link. With reduced
-   motion it is only a short fade. */
+/* The opening animation plays once per visit (tab session): not on a reload, a direct #link or with reduced motion. */
 const INTRO_KEY = "intro-seen"
 const playIntro = (() => {
-  if (hashIndex() >= 0) return false
+  if (hashIndex() >= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false
   try {
     return sessionStorage.getItem(INTRO_KEY) === null
   } catch {
@@ -47,13 +46,6 @@ const introSeen = () => {
   } catch {
     // nothing to remember it in
   }
-}
-
-/* The hint says "tap" on touch screens and "click" with a mouse. */
-const touch = window.matchMedia("(hover: none) and (pointer: coarse)")
-const onTouchChange = (f: () => void) => {
-  touch.addEventListener("change", f)
-  return () => touch.removeEventListener("change", f)
 }
 
 type PageState = { index: number; open: boolean; mode: "flip" | "fade" }
@@ -123,7 +115,6 @@ export default function App() {
     }
   }, [])
 
-  const isTouch = React.useSyncExternalStore(onTouchChange, () => touch.matches)
   const c = portfolio.cover
   return (
     <main>
@@ -135,9 +126,10 @@ export default function App() {
           ref={folder}
           title={c.title}
           subtitle={c.subtitle}
+          line={c.line}
           footer={c.footer}
           wordmark=""
-          openLabel={isTouch ? c.openLabelTouch : c.openLabel}
+          openLabel={c.openLabel}
           closeLabel={c.closeLabel}
           tint="#62c8d4"
           paper="#f3f7f9"
