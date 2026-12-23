@@ -371,12 +371,13 @@ type Flight = { dir: number; at: number; ms: number; near: number; spin: number;
 const flight = (dir: number, at: number, ms: number, near: number, spin: number, tilt: [number, number], bow: number, rest: [number, number, number] = [0, 0, 0]): Flight => ({ dir, at, ms, near, spin, tilt, bow, rest })
 
 /* The loose pages, there only during the opening: they end up under the pages that stay. In the order they lie, bottom to
-   top. Starts come in gusts. Phones get the ones marked lite. */
+   top. Starts come in gusts, and none is before 0: the table is empty when the clock starts. Phones get the ones marked
+   lite. */
 type Loose = { f: Flight; tone: 0 | 1 | 2; ruled?: boolean; lite?: boolean }
 const LOOSE: Loose[] = [
-  { f: flight(207, -170, 1180, 1.25, -74, [22, -14], 0.16, [-0.014, 0.012, -3.4]), tone: 0, lite: true },
-  { f: flight(38, -120, 1040, 1.7, 96, [-16, 24], -0.2, [0.016, -0.01, 2.8]), tone: 1, ruled: true, lite: true },
-  { f: flight(318, -60, 1290, 0.74, -46, [26, 10], 0.12, [0.006, 0.016, -1.7]), tone: 2 },
+  { f: flight(207, 0, 1010, 1.25, -74, [22, -14], 0.16, [-0.014, 0.012, -3.4]), tone: 0, lite: true },
+  { f: flight(38, 35, 885, 1.7, 96, [-16, 24], -0.2, [0.016, -0.01, 2.8]), tone: 1, ruled: true, lite: true },
+  { f: flight(318, 55, 1175, 0.74, -46, [26, 10], 0.12, [0.006, 0.016, -1.7]), tone: 2 },
   { f: flight(131, 20, 1000, 1.5, 63, [14, 28], 0.22, [-0.018, -0.006, 3.6]), tone: 0, lite: true },
   { f: flight(269, 95, 1330, 0.68, -112, [-30, -8], -0.15, [0.012, 0.008, -2.3]), tone: 1, lite: true },
   { f: flight(84, 160, 930, 2.5, 34, [-24, -12], 0.1, [-0.006, -0.016, 1.5]), tone: 2 },
@@ -396,7 +397,7 @@ const PAPER_FLY = [
   flight(222, 965, 1050, 1.8, -52, [18, 22], 0.21, [-0.014, -0.008, -3.3]),
   flight(301, 1015, 1070, 1.2, 68, [-16, -20], -0.19, [0.01, 0.012, 2.6]),
 ]
-const BACK_FLY = flight(47, -140, 1120, 1.3, 40, [0, 0], 0.12)
+const BACK_FLY = flight(47, 10, 970, 1.3, 40, [0, 0], 0.12)
 const COVER_FLY = flight(172, 60, 1180, 1.15, -44, [0, 0], -0.12)
 
 const smooth = (v: number) => {

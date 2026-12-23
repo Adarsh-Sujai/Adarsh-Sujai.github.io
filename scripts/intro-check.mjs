@@ -32,6 +32,10 @@ const state = (page) => page.evaluate(() => ({ intro: !!document.querySelector("
 const frames = async (name, opt, rate) => {
   const page = await open(opt)
   await freeze(page)
+  // it starts on the plain dark stage (#090a08), and the first pieces come in at once
+  const shown = async (ms) => { await seek(page, ms * rate); const px = await raw(await page.screenshot()); let n = 0; for (let i = 0; i < px.length; i += 3) if (Math.max(Math.abs(px[i] - 9), Math.abs(px[i + 1] - 10), Math.abs(px[i + 2] - 8)) > 3) n++; return n }
+  const empty = await shown(0), soon = await shown(100)
+  say(empty === 0 && soon > 1000, name + ": starts empty, and something is in view by 100 ms", `${empty} pixels off the stage colour at 0 ms, ${soon} at 100 ms`)
   // the prints and all that is on them turned magenta: a single such pixel in any frame would be a spoiler
   await page.addStyleTag({ content: ".ffl-in,.ffl-in *{background:#f0f!important;color:#f0f!important;border-color:#f0f!important}" })
   const pink = (px) => { let n = 0; for (let i = 0; i < px.length; i += 3) if (px[i] - px[i + 1] > 60 && px[i + 2] - px[i + 1] > 60) n++; return n }
