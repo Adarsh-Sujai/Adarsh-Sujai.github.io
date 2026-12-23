@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f3f7f9;
+  --paper: #f6f4ef;
   --ink: #10242b;
-  --muted: #5d7077;
+  --muted: #66635d;
   --tint: #62c8d4;
   --teal: #1d6f7a;
-  --rule: rgba(30, 70, 84, 0.075);
+  --rule: rgba(74, 66, 52, 0.09);
   --sans: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   color-scheme: dark;
 }
@@ -61,7 +61,7 @@ body {
   background: var(--paper);
   border-radius: 3px;
   box-shadow:
-    0 0 0 1px rgba(10, 40, 50, 0.16),
+    0 0 0 1px rgba(40, 36, 30, 0.16),
     0 60px 120px -40px rgba(0, 0, 0, 0.85);
   transform-origin: 50% 50%;
   outline: none;
@@ -73,7 +73,7 @@ body {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), transparent 18%, transparent 82%, rgba(160, 190, 200, 0.12));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), transparent 18%, transparent 82%, rgba(190, 180, 160, 0.12));
 }
 .fp-clip {
   position: absolute;
@@ -140,7 +140,7 @@ body {
   gap: 0.6em;
   height: 32px;
   padding: 0 12px;
-  border: 1px solid rgba(16, 50, 60, 0.16);
+  border: 1px solid rgba(48, 43, 34, 0.16);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.6);
   color: var(--ink);
@@ -154,7 +154,7 @@ body {
 .fp-navbtn:hover,
 .fp-close:hover {
   background: #fff;
-  border-color: rgba(16, 50, 60, 0.32);
+  border-color: rgba(48, 43, 34, 0.32);
 }
 .fp-close {
   margin-left: 8px;
@@ -196,7 +196,7 @@ body {
   background: repeating-linear-gradient(180deg, transparent 0 31px, var(--rule) 31px 32px);
   background-attachment: local;
   scrollbar-width: thin;
-  scrollbar-color: rgba(16, 50, 60, 0.25) transparent;
+  scrollbar-color: rgba(48, 43, 34, 0.25) transparent;
 }
 .fp-content {
   min-height: 100%;
@@ -238,7 +238,7 @@ body {
   left: calc(50% - 40px);
   width: 80px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(16, 50, 60, 0.07) 46%, rgba(16, 50, 60, 0.14) 50%, rgba(16, 50, 60, 0.07) 54%, transparent);
+  background: linear-gradient(90deg, transparent, rgba(48, 43, 34, 0.07) 46%, rgba(48, 43, 34, 0.14) 50%, rgba(48, 43, 34, 0.07) 54%, transparent);
 }
 .fp-leaf {
   position: relative;
@@ -306,7 +306,7 @@ body {
 }
 .fp-tag {
   padding: 5px 11px;
-  border: 1px solid rgba(16, 50, 60, 0.16);
+  border: 1px solid rgba(48, 43, 34, 0.16);
   border-radius: 999px;
   background: rgba(98, 200, 212, 0.1);
   font-size: 12px;
@@ -317,7 +317,7 @@ body {
   font-size: 12.5px;
   padding: 6px 12px;
   background: #fff;
-  box-shadow: 0 1px 0 rgba(16, 50, 60, 0.08);
+  box-shadow: 0 1px 0 rgba(48, 43, 34, 0.08);
 }
 .fp-idx {
   font-size: 10px;
@@ -332,7 +332,7 @@ body {
   gap: 0.6em;
   height: 34px;
   padding: 0 14px;
-  border: 1px solid rgba(16, 50, 60, 0.22);
+  border: 1px solid rgba(48, 43, 34, 0.22);
   border-radius: 999px;
   background: #fff;
   color: var(--ink);
@@ -369,7 +369,7 @@ body {
   background: #fff;
   padding: 10px 10px 12px;
   box-shadow:
-    0 0 0 1px rgba(10, 40, 50, 0.1),
+    0 0 0 1px rgba(40, 36, 30, 0.1),
     0 18px 34px -16px rgba(0, 0, 0, 0.45);
 }
 .fp-polaroid figcaption {
@@ -485,7 +485,7 @@ body {
 .fp-lang-bar {
   height: 4px;
   border-radius: 2px;
-  background: rgba(16, 50, 60, 0.1);
+  background: rgba(48, 43, 34, 0.1);
   overflow: hidden;
 }
 .fp-lang-bar span {
@@ -507,7 +507,7 @@ body {
   background: #fff;
   border-radius: 2px;
   box-shadow:
-    0 0 0 1px rgba(10, 40, 50, 0.1),
+    0 0 0 1px rgba(40, 36, 30, 0.1),
     0 14px 30px -18px rgba(0, 0, 0, 0.5);
 }
 .fp-degree {
@@ -600,7 +600,7 @@ body {
   gap: 14px;
   padding: 8px 12px 8px 8px;
   background: rgba(255, 255, 255, 0.75);
-  border: 1px solid rgba(16, 50, 60, 0.1);
+  border: 1px solid rgba(48, 43, 34, 0.1);
   border-radius: 8px;
 }
 .fp-tool-mark {
@@ -667,7 +667,7 @@ body {
 .fp-proj {
   padding-bottom: 44px;
   margin-bottom: 40px;
-  border-bottom: 1px dashed rgba(16, 50, 60, 0.18);
+  border-bottom: 1px dashed rgba(48, 43, 34, 0.18);
   scroll-margin-top: 24px;
 }
 .fp-proj:last-child {
@@ -720,7 +720,7 @@ body {
   background: #fff;
   cursor: zoom-in;
   box-shadow:
-    0 0 0 1px rgba(10, 40, 50, 0.1),
+    0 0 0 1px rgba(40, 36, 30, 0.1),
     0 12px 22px -12px rgba(0, 0, 0, 0.5);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
 }
@@ -728,7 +728,7 @@ body {
 .fp-shot:focus-visible {
   transform: translateY(-6px) scale(1.03);
   box-shadow:
-    0 0 0 1px rgba(10, 40, 50, 0.1),
+    0 0 0 1px rgba(40, 36, 30, 0.1),
     0 22px 30px -14px rgba(0, 0, 0, 0.55);
 }
 .fp-shot img {
@@ -736,7 +736,7 @@ body {
   width: 100%;
   height: auto;
   aspect-ratio: 600 / 1351;
-  background: #dbe6ea;
+  background: #e6e3dc;
 }
 .fp-shot-clip {
   position: absolute;
@@ -828,7 +828,7 @@ body {
   align-items: center;
   gap: 14px;
   padding: 8px 14px 8px 8px;
-  border: 1px solid rgba(16, 50, 60, 0.12);
+  border: 1px solid rgba(48, 43, 34, 0.12);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.8);
   color: var(--ink);
@@ -873,7 +873,7 @@ body {
   width: 170px;
   background: #fff;
   box-shadow:
-    0 0 0 1px rgba(10, 40, 50, 0.12),
+    0 0 0 1px rgba(40, 36, 30, 0.12),
     0 18px 30px -16px rgba(0, 0, 0, 0.5);
   transform: rotate(-2deg);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);

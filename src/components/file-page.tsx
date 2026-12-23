@@ -49,7 +49,7 @@ function Face({ index, w }: { index: number; w: number }) {
   const s = sections[index]
   const Preview = PREVIEWS[s.id]
   const vars = {
-    "--ffl-paper": "#f3f7f9",
+    "--ffl-paper": "#f6f4ef",
     "--ffl-c": Math.max(9.5, Math.min(13, w * 0.056)).toFixed(2) + "px",
     "--ffl-m": Math.max(6, Math.round(w * 0.05)) + "px",
   } as React.CSSProperties

@@ -1,17 +1,21 @@
 import * as React from "react"
 import { portfolio } from "@/data/portfolio"
-import { DUO, SHADOW } from "@/assets/baked"
+import { PHOTO, SHADOW } from "@/assets/baked"
 import { BakedImage, smaller } from "@/lib/baked"
 
 /* Four "studio photos" for the prints, drawn as SVG so they stay sharp at any size.
-   Each is a 300×400 flat lay on the same desaturated teal sweep, lit from the top left,
+   Each is a 300×400 flat lay on the same near-black charcoal sweep, lit from the top left,
    with paper and plastic objects on it. They fill the photo area (slice, like object-fit: cover).
-   No SVG filters: the drop shadows are pre-blurred images (SHADOW) and the teal duotone is baked into the photos (DUO),
-   both made once by scripts/bake-assets.mjs from the filters they replace. */
+   Teal is only an accent here: the seal and ribbon, the stamp, the business card's edge and two skill tags.
+   No SVG filters: the drop shadows are pre-blurred images (SHADOW) and the photos are full-colour copies cut to size
+   (PHOTO), both made once by scripts/bake-assets.mjs. */
 
 const SANS = "ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif"
-const INK = "#12343c"
-const MUTED = "#5d7077"
+const INK = "#212426"
+const MUTED = "#66635d"
+/** placeholder lines, and the finer lines printed on paper */
+const LINE = "#d3cfc6"
+const RULE = "#aaa59b"
 
 function useIds() {
   const u = React.useId().replace(/[^a-zA-Z0-9]/g, "")
@@ -24,33 +28,38 @@ function Studio({ id, children }: { id: (k: string) => string; children: React.R
     <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style={{ display: "block" }} aria-hidden="true">
       <defs>
         <radialGradient id={id("bg")} cx="38%" cy="30%" r="85%">
-          <stop offset="0" stopColor="#4d6d73" />
-          <stop offset=".45" stopColor="#273e44" />
-          <stop offset="1" stopColor="#0e1b20" />
+          <stop offset="0" stopColor="#5a5957" />
+          <stop offset=".45" stopColor="#2e2e2d" />
+          <stop offset="1" stopColor="#111111" />
         </radialGradient>
         <radialGradient id={id("vg")} cx="45%" cy="40%" r="75%">
           <stop offset=".55" stopColor="#000" stopOpacity="0" />
-          <stop offset="1" stopColor="#020a0c" stopOpacity=".55" />
+          <stop offset="1" stopColor="#000" stopOpacity=".55" />
         </radialGradient>
         <linearGradient id={id("pp")} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f6fafb" />
-          <stop offset="1" stopColor="#dbe6ea" />
+          <stop offset="0" stopColor="#faf8f4" />
+          <stop offset="1" stopColor="#e6e3dc" />
         </linearGradient>
         <linearGradient id={id("pd")} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e3ecef" />
-          <stop offset="1" stopColor="#c3d3d9" />
+          <stop offset="0" stopColor="#ebe8e1" />
+          <stop offset="1" stopColor="#d2cec5" />
         </linearGradient>
         <linearGradient id={id("pl")} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8fdbe4" stopOpacity=".55" />
-          <stop offset=".5" stopColor="#62c8d4" stopOpacity=".28" />
-          <stop offset="1" stopColor="#2e8f9c" stopOpacity=".5" />
+          <stop offset="0" stopColor="#fff" stopOpacity=".3" />
+          <stop offset=".5" stopColor="#fff" stopOpacity=".12" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".2" />
         </linearGradient>
         <linearGradient id={id("mt")} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#8fa1a6" />
-          <stop offset=".3" stopColor="#f6fbfc" />
-          <stop offset=".55" stopColor="#7c8d92" />
-          <stop offset=".8" stopColor="#eef6f7" />
-          <stop offset="1" stopColor="#6d7d82" />
+          <stop offset="0" stopColor="#9b9c9c" />
+          <stop offset=".3" stopColor="#fafafa" />
+          <stop offset=".55" stopColor="#868787" />
+          <stop offset=".8" stopColor="#f3f3f2" />
+          <stop offset="1" stopColor="#777878" />
+        </linearGradient>
+        {/* the GitHub and LinkedIn tiles */}
+        <linearGradient id={id("tl")} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#45484b" />
+          <stop offset="1" stopColor="#15171a" />
         </linearGradient>
         <linearGradient id={id("bk")} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#2c3134" />
@@ -59,8 +68,6 @@ function Studio({ id, children }: { id: (k: string) => string; children: React.R
         </linearGradient>
       </defs>
       <rect width="300" height="400" fill={"url(#" + id("bg") + ")"} />
-      {/* soft light pool on the table */}
-      <ellipse cx="130" cy="150" rx="150" ry="120" fill="#a8e4ea" opacity=".06" />
       {children}
       <rect width="300" height="400" fill={"url(#" + id("vg") + ")"} pointerEvents="none" />
     </svg>
@@ -85,25 +92,25 @@ export function AboutPreview() {
   const p = portfolio
   return (
     <Studio id={id}>
-      {/* frosted sleeve behind the badge */}
-      <rect x="44" y="70" width="222" height="300" rx="6" transform="rotate(7 155 220)" fill={url(id, "pl")} stroke="#8fdbe4" strokeOpacity=".45" />
+      {/* clear sleeve behind the badge */}
+      <rect x="44" y="70" width="222" height="300" rx="6" transform="rotate(7 155 220)" fill={url(id, "pl")} stroke="#fff" strokeOpacity=".32" />
       {/* lanyard */}
-      <path d="M137 -4 L146 70 M163 -4 L154 70" stroke="#1b5560" strokeWidth="9" strokeLinecap="butt" />
-      <path d="M137 -4 L146 70 M163 -4 L154 70" stroke="#62c8d4" strokeOpacity=".35" strokeWidth="1.2" />
+      <path d="M137 -4 L146 70 M163 -4 L154 70" stroke="#5b5c5d" strokeWidth="9" strokeLinecap="butt" />
+      <path d="M137 -4 L146 70 M163 -4 L154 70" stroke="#fff" strokeOpacity=".3" strokeWidth="1.2" />
       <g transform="rotate(-4 150 210)">
         <BakedImage b={SHADOW.badge} />
         <rect x="54" y="66" width="192" height="270" rx="9" fill={url(id, "pp")} />
         <path d="M54 75a9 9 0 0 1 9-9h174a9 9 0 0 1 9 9v27H54z" fill={INK} />
-        <rect x="134" y="73" width="32" height="6" rx="3" fill="#06161a" opacity=".85" />
+        <rect x="134" y="73" width="32" height="6" rx="3" fill="#0b0c0c" opacity=".85" />
         <rect x="145" y="52" width="10" height="26" rx="2" fill={url(id, "mt")} />
-        <text x="68" y="96" fontFamily={SANS} fontSize="7.2" letterSpacing="2.4" fill="#dff3f6">PERSONNEL FILE</text>
-        <text x="232" y="96" fontFamily={SANS} fontSize="7.2" letterSpacing="2" fill="#62c8d4" textAnchor="end">NO. 01</text>
+        <text x="68" y="96" fontFamily={SANS} fontSize="7.2" letterSpacing="2.4" fill="#f4f2ec">PERSONNEL FILE</text>
+        <text x="232" y="96" fontFamily={SANS} fontSize="7.2" letterSpacing="2" fill="#c9c5bb" textAnchor="end">NO. 01</text>
         <clipPath id={id("ph")}>
           <rect x="70" y="112" width="160" height="160" rx="3" />
         </clipPath>
-        <rect x="70" y="112" width="160" height="160" rx="3" fill="#0c2a33" />
-        <image href={DUO.portrait} x="62" y="104" width="176" height="176" preserveAspectRatio="none" clipPath={url(id, "ph")} />
-        <rect x="70" y="112" width="160" height="160" rx="3" fill="none" stroke="#0c2a33" strokeOpacity=".25" />
+        <rect x="70" y="112" width="160" height="160" rx="3" fill="#1c1d1e" />
+        <image href={PHOTO.portrait} x="62" y="104" width="176" height="176" preserveAspectRatio="none" clipPath={url(id, "ph")} />
+        <rect x="70" y="112" width="160" height="160" rx="3" fill="none" stroke="#1c1d1e" strokeOpacity=".25" />
         <text x="70" y="295" fontFamily={SANS} fontSize="13.5" fontWeight="600" letterSpacing="1.6" fill={INK}>{p.name.toUpperCase()}</text>
         <text x="70" y="310" fontFamily={SANS} fontSize="6.6" letterSpacing="2" fill={MUTED}>DEV · DATA SCIENCE · KOCHI</text>
         {/* barcode */}
@@ -112,8 +119,8 @@ export function AboutPreview() {
             <rect key={i} x={182 + b} y="316" width={i % 3 === 0 ? 1.8 : 1} height="11" />
           ))}
         </g>
-        <rect x="70" y="318" width="56" height="3" rx="1.5" fill="#c8d6db" />
-        <rect x="70" y="324" width="38" height="3" rx="1.5" fill="#c8d6db" />
+        <rect x="70" y="318" width="56" height="3" rx="1.5" fill={LINE} />
+        <rect x="70" y="324" width="38" height="3" rx="1.5" fill={LINE} />
       </g>
       <PaperClip id={id} x={226} y={70} r={14} s={1.25} />
     </Studio>
@@ -123,7 +130,7 @@ export function AboutPreview() {
 /* ---------------------------------------------------------------- 2. Education & skills: a sealed degree certificate */
 function Chip({ x, y, r, label, tone, id }: { x: number; y: number; r: number; label: string; tone: "paper" | "teal" | "ink"; id: (k: string) => string }) {
   const w = 16 + label.length * 6.6
-  const fill = tone === "paper" ? url(id, "pp") : tone === "teal" ? "#2f8f9b" : "#10262c"
+  const fill = tone === "paper" ? url(id, "pp") : tone === "teal" ? "#1f7480" : "#46484a"
   const fg = tone === "paper" ? INK : "#eefafb"
   return (
     <g transform={`translate(${x} ${y}) rotate(${r})`}>
@@ -152,22 +159,22 @@ export function EducationPreview() {
       <g transform="rotate(-9 120 100)">
         <BakedImage b={SHADOW.certB} />
         <rect x="34" y="44" width="176" height="120" rx="2" fill={url(id, "pp")} />
-        <rect x="46" y="56" width="152" height="96" fill="none" stroke="#9fb5bc" strokeWidth=".8" />
-        <rect x="70" y="72" width="104" height="5" rx="2.5" fill="#b9cbd1" />
+        <rect x="46" y="56" width="152" height="96" fill="none" stroke={RULE} strokeWidth=".8" />
+        <rect x="70" y="72" width="104" height="5" rx="2.5" fill={LINE} />
       </g>
       {/* the degree certificate */}
       <g transform="rotate(-3 150 200)">
         <BakedImage b={SHADOW.degree} />
         <rect x="30" y="104" width="240" height="176" rx="2" fill={url(id, "pp")} />
-        <rect x="40" y="114" width="220" height="156" fill="none" stroke="#7f9aa2" strokeWidth="1.2" />
-        <rect x="44" y="118" width="212" height="148" fill="none" stroke="#7f9aa2" strokeWidth=".5" />
+        <rect x="40" y="114" width="220" height="156" fill="none" stroke="#8f8a80" strokeWidth="1.2" />
+        <rect x="44" y="118" width="212" height="148" fill="none" stroke="#8f8a80" strokeWidth=".5" />
         <text x="150" y="144" textAnchor="middle" fontFamily="Georgia,'Times New Roman',serif" fontSize="15" letterSpacing="4.4" fill={INK}>DEGREE</text>
         <text x="150" y="156" textAnchor="middle" fontFamily={SANS} fontSize="5.4" letterSpacing="2.6" fill={MUTED}>BACHELOR OF COMPUTER APPLICATIONS</text>
-        <text x="150" y="184" textAnchor="middle" fontFamily="Georgia,'Times New Roman',serif" fontStyle="italic" fontSize="16" fill="#1d4c56">Data Science</text>
-        <line x1="86" y1="190" x2="214" y2="190" stroke="#9fb5bc" strokeWidth=".6" />
-        <rect x="74" y="202" width="152" height="3.2" rx="1.6" fill="#c8d6db" />
-        <rect x="88" y="210" width="124" height="3.2" rx="1.6" fill="#c8d6db" />
-        <rect x="62" y="246" width="56" height=".8" fill="#7f9aa2" />
+        <text x="150" y="184" textAnchor="middle" fontFamily="Georgia,'Times New Roman',serif" fontStyle="italic" fontSize="16" fill="#36393b">Data Science</text>
+        <line x1="86" y1="190" x2="214" y2="190" stroke={RULE} strokeWidth=".6" />
+        <rect x="74" y="202" width="152" height="3.2" rx="1.6" fill={LINE} />
+        <rect x="88" y="210" width="124" height="3.2" rx="1.6" fill={LINE} />
+        <rect x="62" y="246" width="56" height=".8" fill="#8f8a80" />
         <text x="90" y="256" textAnchor="middle" fontFamily={SANS} fontSize="4.6" letterSpacing="1.6" fill={MUTED}>2021 — 24</text>
         {/* ribbon + wax seal */}
         <path d="M206 246 L196 296 L205 289 L211 299 L216 250 Z" fill="#1d6f7a" />
@@ -193,8 +200,8 @@ export function EducationPreview() {
 }
 
 /* ---------------------------------------------------------------- 3. Projects: a fan of screenshot prints */
-/* The screenshots go through the same teal duotone as the About portrait, so their UI colours
-   sit in the shoot's palette. The Projects page itself shows them in full colour. */
+/* The screenshots are in full colour, only slightly muted (baked in) so four of them side by side don't shout.
+   The Projects page itself shows the originals. */
 export function ProjectsPreview() {
   const id = useIds()
   const shots = portfolio.projects.slice(0, 4).map((pr) => pr.images[0])
@@ -206,11 +213,11 @@ export function ProjectsPreview() {
         <linearGradient id={id("gl")} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity=".32" />
           <stop offset=".38" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#021216" stopOpacity=".22" />
+          <stop offset="1" stopColor="#000" stopOpacity=".22" />
         </linearGradient>
       </defs>
-      {/* frosted sleeve the prints were pulled from */}
-      <rect x="30" y="196" width="240" height="190" rx="5" transform="rotate(-4 150 290)" fill={url(id, "pl")} stroke="#8fdbe4" strokeOpacity=".4" />
+      {/* clear sleeve the prints were pulled from */}
+      <rect x="30" y="196" width="240" height="190" rx="5" transform="rotate(-4 150 290)" fill={url(id, "pl")} stroke="#fff" strokeOpacity=".32" />
       <g transform="translate(150 356)">
         {shots.map((src, i) => (
           <g key={i} transform={`rotate(${angles[i]}) translate(0 ${lift[i]})`}>
@@ -219,12 +226,12 @@ export function ProjectsPreview() {
             <clipPath id={id("c" + i)}>
               <rect x="-43" y="-259" width="86" height="194" />
             </clipPath>
-            <rect x="-43" y="-259" width="86" height="194" fill="#0c2a33" />
-            <image href={smaller(src, DUO) || src} x="-43" y="-259" width="86" height="194" preserveAspectRatio="none" clipPath={url(id, "c" + i)} />
+            <rect x="-43" y="-259" width="86" height="194" fill="#1c1d1e" />
+            <image href={smaller(src, PHOTO) || src} x="-43" y="-259" width="86" height="194" preserveAspectRatio="none" clipPath={url(id, "c" + i)} />
             <rect x="-43" y="-259" width="86" height="194" fill={url(id, "gl")} />
-            <rect x="-43" y="-259" width="86" height="194" fill="none" stroke="#0c2a33" strokeOpacity=".22" />
-            <rect x="-38" y="-54" width={28 + i * 7} height="3" rx="1.5" fill="#b9cbd1" />
-            <rect x="-38" y="-47" width={18 + i * 4} height="2.4" rx="1.2" fill="#d2dee2" />
+            <rect x="-43" y="-259" width="86" height="194" fill="none" stroke="#1c1d1e" strokeOpacity=".22" />
+            <rect x="-38" y="-54" width={28 + i * 7} height="3" rx="1.5" fill={LINE} />
+            <rect x="-38" y="-47" width={18 + i * 4} height="2.4" rx="1.2" fill="#dfdbd3" />
             <text x="41" y="-48" textAnchor="end" fontFamily={SANS} fontSize="5.2" letterSpacing="1.4" fill={MUTED}>{"0" + (i + 1)}</text>
           </g>
         ))}
@@ -236,7 +243,7 @@ export function ProjectsPreview() {
           <rect x="-12" y="-14" width="7" height="26" fill="#fff" opacity=".22" />
         </g>
       </g>
-      <text x="22" y="34" fontFamily={SANS} fontSize="7" letterSpacing="2.6" fill="#dff3f6" opacity=".7">WORK SAMPLES · 05</text>
+      <text x="22" y="34" fontFamily={SANS} fontSize="7" letterSpacing="2.6" fill="#f4f2ec" opacity=".92">WORK SAMPLES · 05</text>
     </Studio>
   )
 }
@@ -246,10 +253,9 @@ function Tile({ id, x, y, r, children }: { id: (k: string) => string; x: number;
   return (
     <g transform={`translate(${x} ${y}) rotate(${r})`}>
       <BakedImage b={SHADOW.tile} />
-      <rect x="-27" y="-27" width="54" height="54" rx="11" fill="#1c5761" />
-      <rect x="-27" y="-27" width="54" height="54" rx="11" fill={url(id, "pl")} />
-      <rect x="-26" y="-26" width="52" height="52" rx="10" fill="none" stroke="#bff0f5" strokeOpacity=".45" />
-      <path d="M-22 -16a8 8 0 0 1 8-8h28" stroke="#fff" strokeOpacity=".45" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      <rect x="-27" y="-27" width="54" height="54" rx="11" fill={url(id, "tl")} />
+      <rect x="-26" y="-26" width="52" height="52" rx="10" fill="none" stroke="#fff" strokeOpacity=".28" />
+      <path d="M-22 -16a8 8 0 0 1 8-8h28" stroke="#fff" strokeOpacity=".3" strokeWidth="1.4" fill="none" strokeLinecap="round" />
       {children}
     </g>
   )
@@ -266,31 +272,31 @@ export function ContactPreview() {
       <g transform="rotate(6 150 250)">
         <BakedImage b={SHADOW.envelope} />
         <rect x="26" y="176" width="248" height="152" rx="3" fill={url(id, "pd")} />
-        <path d="M26 179 L150 262 L274 179" fill="none" stroke="#9fb5bc" strokeWidth="1.1" />
-        <path d="M26 328 L122 244 M274 328 L178 244" fill="none" stroke="#b5c6cc" strokeWidth=".8" />
+        <path d="M26 179 L150 262 L274 179" fill="none" stroke={RULE} strokeWidth="1.1" />
+        <path d="M26 328 L122 244 M274 328 L178 244" fill="none" stroke="#bbb6ac" strokeWidth=".8" />
         <rect x="234" y="188" width="28" height="32" fill="#2f8f9b" />
         <rect x="237" y="191" width="22" height="26" fill="none" stroke="#bff0f5" strokeOpacity=".6" strokeDasharray="1.5 1.5" />
       </g>
       {/* folded CV */}
       <g transform="rotate(-9 96 120)">
         <BakedImage b={SHADOW.cv} />
-        <path d="M34 34h124v88H34z" fill="#eef4f6" />
-        <path d="M34 122h124l-4 84H38z" fill="#dbe6ea" />
-        <path d="M34 122h124" stroke="#a9bcc2" strokeWidth=".8" />
-        <path d="M34 122h124l-4 10H38z" fill="#062027" opacity=".08" />
+        <path d="M34 34h124v88H34z" fill="#f8f6f1" />
+        <path d="M34 122h124l-4 84H38z" fill="#e9e6df" />
+        <path d="M34 122h124" stroke="#b5b0a6" strokeWidth=".8" />
+        <path d="M34 122h124l-4 10H38z" fill="#000" opacity=".08" />
         <text x="50" y="92" fontFamily={SANS} fontSize="44" fontWeight="700" letterSpacing="2" fill={INK}>CV</text>
-        <rect x="50" y="102" width="70" height="3" rx="1.5" fill="#b9cbd1" />
+        <rect x="50" y="102" width="70" height="3" rx="1.5" fill={LINE} />
         {[140, 150, 160, 170, 180].map((yy, i) => (
-          <rect key={yy} x="50" y={yy} width={i % 2 ? 76 : 92} height="3" rx="1.5" fill="#c3d2d7" />
+          <rect key={yy} x="50" y={yy} width={i % 2 ? 76 : 92} height="3" rx="1.5" fill={LINE} />
         ))}
       </g>
       {/* GitHub and LinkedIn tiles */}
       <Tile id={id} x={214} y={70} r={9}>
-        <path d={GITHUB} transform="translate(-14 -14) scale(1.75)" fill="#eefafb" />
+        <path d={GITHUB} transform="translate(-14 -14) scale(1.75)" fill="#f6f4ef" />
       </Tile>
       <Tile id={id} x={232} y={140} r={-7}>
-        <rect x="-15" y="-15" width="30" height="30" rx="5" fill="#eefafb" />
-        <text x="0" y="8" textAnchor="middle" fontFamily={SANS} fontSize="21" fontWeight="700" fill="#1c5761">in</text>
+        <rect x="-15" y="-15" width="30" height="30" rx="5" fill="#f6f4ef" />
+        <text x="0" y="8" textAnchor="middle" fontFamily={SANS} fontSize="21" fontWeight="700" fill="#212426">in</text>
       </Tile>
       {/* business card */}
       <g transform="rotate(-5 170 290)">
@@ -300,9 +306,9 @@ export function ContactPreview() {
         <text x="114" y="276" fontFamily={SANS} fontSize="10.5" fontWeight="600" letterSpacing="1.6" fill={INK}>{portfolio.name.toUpperCase()}</text>
         <text x="114" y="288" fontFamily={SANS} fontSize="5.4" letterSpacing="1.8" fill={MUTED}>DEVELOPER &amp; DATA SCIENTIST</text>
         <circle cx="117" cy="312" r="3.2" fill="none" stroke={MUTED} strokeWidth="1" />
-        <rect x="125" y="310.4" width="82" height="3" rx="1.5" fill="#c3d2d7" />
+        <rect x="125" y="310.4" width="82" height="3" rx="1.5" fill={LINE} />
         <circle cx="117" cy="324" r="3.2" fill="none" stroke={MUTED} strokeWidth="1" />
-        <rect x="125" y="322.4" width="64" height="3" rx="1.5" fill="#c3d2d7" />
+        <rect x="125" y="322.4" width="64" height="3" rx="1.5" fill={LINE} />
       </g>
       <PaperClip id={id} x={140} y={28} r={-6} s={1.2} />
     </Studio>

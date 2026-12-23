@@ -5,8 +5,8 @@
 //  - shadow-*.webp: pre-blurred drop shadows. Each is drawn by Edge from the exact SVG filter it replaces, with only
 //    the shadow kept (blur of the alpha, offset, flood), cropped to the same filter region, so it matches pixel for
 //    pixel. They are placed back as <image> in the same local coordinates the filter used.
-//  - duo-*.webp: the teal duotone of the About portrait and the project screenshots in the print previews, drawn by
-//    Edge through the original feColorMatrix/feComponentTransfer filter, at 3 px per SVG unit.
+//  - photo-*.webp: full-colour copies of the About portrait and the project screenshots for the print previews, cut to
+//    the part each one shows, at 3 px per SVG unit. The screenshots are slightly muted; the portrait is as it is.
 //  - the resized copies used in srcset: project screenshots at 300 px wide, the portrait at 700, the CV page at 540.
 import { chromium } from "playwright-core"
 import sharp from "sharp"
@@ -106,32 +106,18 @@ for (const [key, s] of Object.entries(SHADOWS)) {
   console.log("shadow", key, W + "x" + H)
 }
 
-// duotone: the same filter the previews used, on the part of the image each preview shows
-const DUO_FILTER =
-  `<filter id="d" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>` +
-  `<feFuncR type="table" tableValues="0.02 0.30 0.86"/><feFuncG type="table" tableValues="0.08 0.42 0.95"/><feFuncB type="table" tableValues="0.10 0.46 0.96"/>` +
-  `</feComponentTransfer></filter>`
-const duo = async (name, file, w, h, par) => {
-  const ppu = 3
-  const data = "data:image/" + (file.endsWith(".jpg") ? "jpeg" : "webp") + ";base64," + (await sharp(file).toBuffer()).toString("base64")
-  await page.evaluate(
-    ({ data, w, h, par, ppu, f }) =>
-      new Promise((done) => {
-        document.body.innerHTML = `<svg id="s" xmlns="http://www.w3.org/2000/svg" width="${w * ppu}" height="${h * ppu}" viewBox="0 0 ${w} ${h}" style="display:block"><defs>${f}</defs><image href="${data}" width="${w}" height="${h}" preserveAspectRatio="${par}" filter="url(#d)"/></svg>`
-        const img = new Image()
-        img.onload = () => requestAnimationFrame(() => requestAnimationFrame(done))
-        img.src = data
-      }),
-    { data, w, h, par, ppu, f: DUO_FILTER },
-  )
-  const png = await page.locator("#s").screenshot()
-  await sharp(png).webp({ quality: 84 }).toFile(OUT + `duo-${name}.webp`)
-  console.log("duo", name)
-}
-await duo("portrait", SRC + "assets/portrait.jpg", 176, 176, "xMidYMid slice")
-const shots = (await readdir(SRC + "assets/projects")).filter((f) => f.endsWith("-1.webp"))
-for (const f of shots) await duo(f.replace(".webp", ""), SRC + "assets/projects/" + f, 86, 194, "xMidYMin slice")
 await browser.close()
+
+// ---------------------------------------------------------------------------------------------- preview photos
+// full-colour copies, cut to the part each preview shows, at 3 px per SVG unit
+const photo = async (name, file, w, h, position, quality, saturation = 1) => {
+  await sharp(file).resize(w * 3, h * 3, { fit: "cover", position }).modulate({ saturation }).webp({ quality, effort: 6 }).toFile(OUT + `photo-${name}.webp`)
+  console.log("photo", name)
+}
+await photo("portrait", SRC + "assets/portrait.jpg", 176, 176, "centre", 74)
+// slightly muted, so four of them side by side don't shout
+const shots = (await readdir(SRC + "assets/projects")).filter((f) => f.endsWith("-1.webp"))
+for (const f of shots) await photo(f.replace(".webp", ""), SRC + "assets/projects/" + f, 86, 194, "top", 72, 0.86)
 
 // ---------------------------------------------------------------------------------------------- grain
 // value noise, lightly smoothed so it reads like the old fractal noise at .9 frequency; tiles seamlessly (wraps)
@@ -180,8 +166,8 @@ for (const k of Object.keys(SHADOWS)) {
   const m = meta["shadow-" + k]
   ts += `  ${k}: { href: ${id("u-shadow-" + k)}, x: ${m.x}, y: ${m.y}, w: ${m.w}, h: ${m.h} },\n`
 }
-ts += "} satisfies Record<string, Baked>\n\n/** duotone copies for the print previews, keyed by the source file's name */\nexport const DUO: Record<string, string> = {\n"
-for (const f of files.filter((f) => f.startsWith("duo-"))) ts += `  "${f.slice(4, -5)}": ${id("u-" + f.slice(0, -5))},\n`
+ts += "} satisfies Record<string, Baked>\n\n/** full-colour copies for the print previews, keyed by the source file's name */\nexport const PHOTO: Record<string, string> = {\n"
+for (const f of files.filter((f) => f.startsWith("photo-"))) ts += `  "${f.slice(6, -5)}": ${id("u-" + f.slice(0, -5))},\n`
 ts += "}\n\nexport const GRAIN = " + id("u-grain") + "\n\n/** smaller copies for srcset, keyed by the source file's name */\nexport const SMALL: Record<string, string> = {\n"
 for (const f of sized) ts += `  "${f.replace(/-\d+\.\w+$/, "")}": ${id("s-" + f.replace(/\.\w+$/, ""))},\n`
 ts += "}\n"

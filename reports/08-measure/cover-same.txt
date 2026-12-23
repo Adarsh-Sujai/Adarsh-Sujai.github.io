@@ -1,0 +1,6 @@
+ok   390x844 @3x: 0 of 2962440 pixels differ; after the opening 0; lettering identical
+ok   1440x900 @1x: 0 of 1296000 pixels differ; after the opening 0; lettering identical
+ok   390x844 @1x: 0 of 329160 pixels differ; after the opening 0; lettering identical
+ok   360x640 @2x: 0 of 921600 pixels differ; after the opening 0; lettering identical
+FAIL 768x1024 @2x: 0 of 3145728 pixels differ; after the opening 59889; lettering identical [largest 28/255, within 557,585 to 1047,1342]
+ok   1920x1080 @1x: 0 of 2073600 pixels differ; after the opening 0; lettering identical

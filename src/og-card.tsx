@@ -38,7 +38,7 @@ export default function OgCard() {
           footer={c.footer}
           wordmark=""
           tint="#62c8d4"
-          paper="#f3f7f9"
+          paper="#f6f4ef"
           background="#090a08"
           height="630px"
           sheets={sheets}

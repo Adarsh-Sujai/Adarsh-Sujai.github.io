@@ -133,7 +133,7 @@ export default function App() {
           openLabel={c.openLabel}
           closeLabel={c.closeLabel}
           tint="#62c8d4"
-          paper="#f3f7f9"
+          paper="#f6f4ef"
           background="#090a08"
           sheets={sheets}
           defaultOpen={initial >= 0}

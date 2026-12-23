@@ -274,8 +274,12 @@ const CSS =
   ".ffl-shell{position:absolute;left:0;top:0;perspective:2600px;transform-origin:0 0;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
   ".ffl-back{position:absolute;inset:0;z-index:1;border-radius:3px 11px 11px 3px;background:linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 46%,#06222b),#082a35 34%,#061d27 70%,color-mix(in srgb,var(--ffl-tint) 52%,#06222b));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 46%,transparent),0 40px 80px -30px rgba(0,0,0,.8)}" +
   ".ffl-tab{position:absolute;z-index:1;left:100%;top:52%;width:3.6%;height:25%;margin-left:-1px;border-radius:0 7px 7px 0;background:linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 62%,#06222b),color-mix(in srgb,var(--ffl-tint) 36%,#06222b));box-shadow:inset -1px 0 0 color-mix(in srgb,var(--ffl-tint) 70%,#fff)}" +
-  ".ffl-paper{position:absolute;z-index:1;border-radius:2px;background:linear-gradient(180deg,#e2ebef,#d3dfe5);box-shadow:0 0 0 1px rgba(10,40,50,.12),0 6px 16px -8px rgba(0,0,0,.5)}" +
-  ".ffl-ruled:after{content:'';position:absolute;inset:9% 11% 12%;background:repeating-linear-gradient(180deg,transparent 0 3.2%,rgba(30,70,84,.11) 3.2% 3.5%)}" +
+  ".ffl-paper{position:absolute;z-index:1;border-radius:2px;background:linear-gradient(180deg,#ebe9e4,#dfdcd6);box-shadow:0 0 0 1px rgba(10,40,50,.12),0 6px 16px -8px rgba(0,0,0,.5)}" +
+  /* The sheets peek out from behind the closed cover, which keeps its original look: there they have their first, cooler
+     colour. It changes once, just as the cover leaves (see paint), when only those thin edges show: fading it instead
+     cost a long frame on the first click. */
+  "[data-shut] .ffl-paper:not(.ffl-loose){background:linear-gradient(180deg,#e2ebef,#d3dfe5)}" +
+  ".ffl-ruled:after{content:'';position:absolute;inset:9% 11% 12%;background:repeating-linear-gradient(180deg,transparent 0 3.2%,rgba(74,66,52,.13) 3.2% 3.5%)}" +
   /* a print's box reaches past the print (PAD_X, PAD_TOP, PAD_BOTTOM), so its shadow (and the hover lift's bigger one)
      stays inside it: the box can then contain its own paint, and a moving print repaints nothing but itself. The
      margin lets the pointer through to what is underneath. */
@@ -284,14 +288,14 @@ const CSS =
   // own GPU layers for the moving parts, but only while they move: at rest the text keeps its normal (sharper) rendering
   "[data-moving] .ffl-shell,[data-moving] .ffl-sheet,[data-moving] .ffl-cover,[data-moving] .ffl-bclip,[data-moving] .ffl-spot{will-change:transform}" +
   "[data-moving] .ffl-glare{will-change:opacity}" +
-  ".ffl-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--ffl-m);background:var(--ffl-paper);border-radius:2px;box-shadow:0 0 0 1px rgba(10,40,50,.16),0 10px 24px -10px rgba(0,0,0,.62);transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s}" +
-  ".ffl-photo{position:relative;flex:1 1 0;min-height:0;overflow:hidden;contain:paint;background:#0c2a33}" +
+  ".ffl-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--ffl-m);background:var(--ffl-paper);border-radius:2px;box-shadow:0 0 0 1px rgba(40,36,30,.16),0 10px 24px -10px rgba(0,0,0,.62);transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s}" +
+  ".ffl-photo{position:relative;flex:1 1 0;min-height:0;overflow:hidden;contain:paint;background:#1c1d1e}" +
   ".ffl-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}" +
   ".ffl-cap{flex:none;display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:3px;align-items:baseline;padding-top:var(--ffl-m);color:#10242b;font-size:var(--ffl-c);line-height:1.25}" +
   ".ffl-name{font-weight:600;letter-spacing:-.005em;white-space:nowrap}" +
-  ".ffl-code{font-size:.78em;letter-spacing:.16em;text-transform:uppercase;color:#5d7077;white-space:nowrap}" +
-  ".ffl-det{grid-column:1 / -1;font-size:.86em;color:#5d7077;white-space:nowrap}" +
-    ".ffl-open .ffl-sheet:hover .ffl-in{transform:translateY(-8px);box-shadow:0 0 0 1px rgba(10,40,50,.14),0 26px 44px -14px rgba(0,0,0,.7)}" +
+  ".ffl-code{font-size:.78em;letter-spacing:.16em;text-transform:uppercase;color:#66635d;white-space:nowrap}" +
+  ".ffl-det{grid-column:1 / -1;font-size:.86em;color:#66635d;white-space:nowrap}" +
+    ".ffl-open .ffl-sheet:hover .ffl-in{transform:translateY(-8px);box-shadow:0 0 0 1px rgba(40,36,30,.14),0 26px 44px -14px rgba(0,0,0,.7)}" +
   ".ffl-cover{position:absolute;z-index:3;top:0;bottom:0;right:0;border-radius:2px 11px 11px 2px;" +
   "background:" + COVER_TINT + ";background-color:" + UNDER_WIDE + ";" +
   "box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 62%,transparent),inset 0 0 46px color-mix(in srgb,var(--ffl-tint) 20%,transparent)}" +
@@ -335,7 +339,7 @@ const CSS =
   // the paper flies over the open cover, and lies under it once it has swung past edge-on (see paint)
   "[data-over] .ffl-paper{z-index:5}" +
   // loose pages are not all from the same ream
-  ".ffl-t1{background:linear-gradient(180deg,#eef3f4,#dfe7ea)}.ffl-t2{background:linear-gradient(180deg,#d6e1e6,#c6d4db)}" +
+  ".ffl-t1{background:linear-gradient(180deg,#f3f1ed,#e7e4de)}.ffl-t2{background:linear-gradient(180deg,#dfdcd6,#d1cdc6)}" +
   ".ffl-light{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;contain:layout paint}" +
   ".ffl-band{position:absolute;inset:0;opacity:0;background:linear-gradient(105deg,transparent 22%,rgba(226,252,255,.2) 50%,transparent 78%)}" +
   ".ffl-veil{position:absolute;inset:0;background:var(--ffl-bg);opacity:.999;pointer-events:none}" +
@@ -537,7 +541,7 @@ export function FrostedFolderLookbook({
   openLabel = "Open file",
   closeLabel = "Close file",
   tint = "#62c8d4",
-  paper = "#f3f7f9",
+  paper = "#f6f4ef",
   background = "#090a08",
   defaultOpen = false,
   open: openProp,
@@ -574,7 +578,7 @@ export function FrostedFolderLookbook({
     hold: introOn,
     L: null as Layout | null, S: restState(n, defaultOpen), open: defaultOpen, raf: 0, last: 0, reduced: false,
     mx: 0, my: 0, tx: 0, ty: 0, vx: 0, vy: 0, hover: 0, lift: 0, vl: 0,
-    rot: [] as number[], suspended: false, metal: "", gx: "0.0", back: false, front: "",
+    rot: [] as number[], suspended: false, metal: "", gx: "0.0", shut: false, back: false, front: "",
     rect: null as DOMRect | null, flat: false, hidden: false,
   })
   m.current.suspended = suspended
@@ -632,6 +636,12 @@ export function FrostedFolderLookbook({
       else cover.removeAttribute("data-back")
       // (during the opening the paper changes places with the cover at that moment too)
       rootRef.current?.toggleAttribute("data-over", s.back && s.hold)
+    }
+    // (two thresholds, so the little bounce as it closes doesn't change it back and forth)
+    const shut = P.angle < (s.shut ? 12 : 3)
+    if (shut !== s.shut) {
+      s.shut = shut
+      rootRef.current?.toggleAttribute("data-shut", shut)
     }
     const z = P.front ? "2" : "6"
     const restack = z !== s.front
