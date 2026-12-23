@@ -30,6 +30,24 @@ const sheets: FolderSheet[] = portfolio.sections.map((s) => {
   return { preview, alt: s.alt, code: s.code, title: s.title, detail: s.detail }
 })
 
+/* The opening animation plays once per visit (tab session): not on a reload, a direct #link or with reduced motion. */
+const INTRO_KEY = "intro-seen"
+const playIntro = (() => {
+  if (hashIndex() >= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false
+  try {
+    return sessionStorage.getItem(INTRO_KEY) === null
+  } catch {
+    return false // storage is blocked: it couldn't be remembered, so it would replay every time
+  }
+})()
+const introSeen = () => {
+  try {
+    sessionStorage.setItem(INTRO_KEY, "1")
+  } catch {
+    // nothing to remember it in
+  }
+}
+
 type PageState = { index: number; open: boolean; mode: "flip" | "fade" }
 
 export default function App() {
@@ -123,6 +141,8 @@ export default function App() {
           onSheetSelect={openPage}
           hiddenSheet={page ? page.index : null}
           suspended={page !== null}
+          intro={playIntro}
+          onIntroEnd={introSeen}
         />
       </div>
       {page ? (
