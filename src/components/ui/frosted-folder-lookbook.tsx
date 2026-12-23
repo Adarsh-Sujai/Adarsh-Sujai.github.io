@@ -58,7 +58,7 @@ export type FrostedFolderLookbookProps = {
   suspended?: boolean
   /** play the opening animation on mount (ignored if the folder starts open) */
   intro?: boolean
-  /** the opening animation finished or was skipped */
+  /** the opening animation finished or was cut short */
   onIntroEnd?: () => void
   height?: string
   className?: string
@@ -327,40 +327,18 @@ const CSS =
   ".ffl-photo>.ffl-pv{position:absolute;inset:0}" +
   ".ffl-sheet.ffl-gone{visibility:hidden}" +
   ".ffl-root.ffl-compact .ffl-cap{grid-template-columns:1fr}.ffl-root.ffl-compact .ffl-code{grid-row:1;font-size:.72em}.ffl-root.ffl-compact .ffl-name,.ffl-root.ffl-compact .ffl-det{white-space:normal}" +
-  /* Opening animation, about 5s, in three phases:
-     p1: seen at an angle, the open folder puts itself together: its covers, a flurry of loose pages, the prints and
-         the clip fly in from every side (.ffl-fly; where from and when is set by fly());
-     p2: the folder closes on its own springs (step()) while the camera swings overhead;
-     p3: the binder clip snaps on: a ring of light, a glint, and the cover's lettering comes in.
-     Only transform, translate and opacity move, on elements or properties paint() doesn't write, and everything ends
-     at its resting look, so dropping the classes changes nothing. */
-  ".ffl-intro .ffl-glow{animation:ffl-i-fade 1.2s ease-out both,ffl-i-cue 2.75s linear both}" +
-  ".ffl-intro .ffl-rig{transform-origin:50% 47%;animation:ffl-i-cam 3.5s cubic-bezier(.5,.05,.2,1) both}" +
-  "html.lite .ffl-root{--ffl-cam:perspective(1100px) rotateX(38deg) rotateZ(-9deg) scale(.8)}" +
-  ".ffl-p1 .ffl-fly{animation:ffl-i-fly .8s var(--d) cubic-bezier(.16,.8,.24,1) both}" +
-  // the prints come from in front of the camera, so for now they may paint outside their own boxes
-  ".ffl-p1 .ffl-sheet{contain:none}" +
-  ".ffl-p1 .ffl-head,.ffl-p1 .ffl-foot,.ffl-p2 .ffl-head,.ffl-p2 .ffl-foot{opacity:0}" +
-  ".ffl-p3 .ffl-shell{animation:ffl-i-nudge .28s ease-out both}" +
-  ".ffl-ring{position:absolute;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--ffl-tint) 60%,#fff),inset 0 0 70px color-mix(in srgb,var(--ffl-tint) 60%,transparent);animation:ffl-i-ring .75s cubic-bezier(.15,.7,.3,1) both}" +
-  ".ffl-p3 .ffl-head>*,.ffl-p3 .ffl-foot{animation:ffl-i-text .45s .12s cubic-bezier(.2,.8,.2,1) both}" +
-  ".ffl-p3 .ffl-head>:nth-child(2){animation-delay:.19s}.ffl-p3 .ffl-head>:nth-child(3){animation-delay:.26s}" +
-  ".ffl-glint{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(226,252,255,.42) 50%,transparent 70%);animation:ffl-i-glint .65s .04s cubic-bezier(.4,0,.3,1) both}" +
-  // "Skip intro" while it plays; then the usual label, whose arrival is the end of the intro
-  ".ffl-p1 .ffl-hint{animation:ffl-i-fade .4s .5s ease-out both}" +
-  ".ffl-p3 .ffl-hint{animation:ffl-i-hint .4s .4s ease-out both}" +
-  ".ffl-skipped .ffl-rig{animation:ffl-i-fade .3s ease-out}" +
-  // held on its first frame until the folder is laid out and the tab is showing
-  ".ffl-wait *{animation-play-state:paused!important}" +
-  "@keyframes ffl-i-cue{from{visibility:visible}to{visibility:visible}}" +
-  "@keyframes ffl-i-fade{from{opacity:0}}" +
-  "@keyframes ffl-i-hint{from{opacity:0}}" +
-  "@keyframes ffl-i-text{from{opacity:0;translate:0 8px}}" +
-  "@keyframes ffl-i-cam{from{transform:var(--ffl-cam,perspective(1500px) rotateX(50deg) rotateZ(-15deg) scale(.86))}to{transform:perspective(1500px) rotateX(0deg) rotateZ(0deg) scale(1)}}" +
-  "@keyframes ffl-i-fly{0%{opacity:0;translate:var(--x) var(--y);rotate:var(--a);scale:1.7}18%{opacity:1}100%{opacity:1;translate:0 0;rotate:0deg;scale:1}}" +
-  "@keyframes ffl-i-nudge{0%,100%{translate:0 0}35%{translate:-5px 0}}" +
-  "@keyframes ffl-i-ring{from{opacity:.9;transform:scale(.06)}to{opacity:0;transform:scale(1)}}" +
-  "@keyframes ffl-i-glint{from{transform:translateX(-115%)}to{transform:translateX(115%)}}" +
+  /* Opening animation (paperTimeline() runs it). The prints aren't there at all until it is over. Every moving part keeps
+     the picture the browser drew of it, instead of being drawn again whenever its size changes. */
+  ".ffl-intro .ffl-sheet{visibility:hidden}" +
+  ".ffl-intro .ffl-rig,.ffl-intro .ffl-shell,.ffl-intro .ffl-back,.ffl-intro .ffl-tab,.ffl-intro .ffl-paper,.ffl-intro .ffl-bclip,.ffl-intro .ffl-spine,.ffl-intro .ffl-cover{will-change:transform}" +
+  ".ffl-intro .ffl-glow,.ffl-intro .ffl-hint,.ffl-band{will-change:transform,opacity}" +
+  // the paper flies over the open cover, and lies under it once it has swung past edge-on (see paint)
+  "[data-over] .ffl-paper{z-index:5}" +
+  // loose pages are not all from the same ream
+  ".ffl-t1{background:linear-gradient(180deg,#eef3f4,#dfe7ea)}.ffl-t2{background:linear-gradient(180deg,#d6e1e6,#c6d4db)}" +
+  ".ffl-light{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;contain:layout paint}" +
+  ".ffl-band{position:absolute;inset:0;opacity:0;background:linear-gradient(105deg,transparent 22%,rgba(226,252,255,.2) 50%,transparent 78%)}" +
+  ".ffl-veil{position:absolute;inset:0;background:var(--ffl-bg);opacity:.999;pointer-events:none}" +
   "@media (prefers-reduced-motion:reduce){.ffl-in,.ffl-hint{transition:none}.ffl-open .ffl-sheet:hover .ffl-in,.ffl-open button.ffl-in:focus-visible{transform:none}}"
 
 /* The old grain was white fractal noise at .55 alpha, at .11 opacity in overlay blend. Over the dark cover (about 10%
@@ -369,25 +347,184 @@ const CSS =
 const GRAIN_OPACITY = ".012"
 const STYLE = CSS.replace("GRAIN_URL", GRAIN).replace("GRAIN_OPACITY", GRAIN_OPACITY)
 
-/* Opening animation: a part flies in from this direction (degrees clockwise from the right), turning by spin degrees,
-   after delay seconds. It starts far enough out to be off any screen. */
-const fly = (dir: number, delay: number, spin: number) =>
-  ({
-    "--x": (Math.cos((dir * Math.PI) / 180) * 85).toFixed(1) + "vmax",
-    "--y": (Math.sin((dir * Math.PI) / 180) * 85).toFixed(1) + "vmax",
-    "--a": spin + "deg",
-    "--d": delay.toFixed(2) + "s",
-  }) as React.CSSProperties
-// loose pages, there only while the folder puts itself together: they land under the three that stay, which hide them.
-// Each comes from a good way round from the one before, so they arrive from all sides.
-const LOOSE = Array.from({ length: 12 }, (_, i) => ({
-  dir: (200 + i * 137.5) % 360,
-  delay: 0.3 + i * 0.075,
-  spin: (i % 2 ? -1 : 1) * (50 + ((i * 37) % 70)),
-  r: ((i % 5) - 2) * 0.35,
-}))
-const PAPER_DIR = [250, 20, 140]
-const PRINT_DIR = [205, 285, 75, 335]
+/* The opening: blank sheets sweep in from all round the table, slide over each other into a pile, and the cover swings
+   shut over it while the camera glides overhead.
+   Everything runs on one clock, in ms. The flying parts are Web Animations that all start together and carry their own
+   delay, so they can be paused, sped up or moved to any time as one; the cover follows the same clock (see drive()). */
+const INTRO_MS = 3200
+const LITE_RATE = 3200 / 2600 // touch screens and narrow windows play it in 2.6 s
+const SHUT = [1600, 2700] // the cover leaves the table, and is closed
+const SQUARE = [1680, 2520] // the pile squares itself up
+const BITE = 2700 // the clip closes on the folder
+/* The first time a browser draws all this it needs a while to prepare it for the graphics card, which would freeze the
+   shot. So these moments are drawn first, behind a veil the colour of the stage (just short of opaque: what an opaque one
+   covers isn't drawn), and the clock starts after that. */
+const REHEARSE = [1500, 2200, 2900, 1000, 600, 250, 0]
+const REHEARSE_MAX = 900 // ms; then it starts anyway
+// as good as invisible, but the browser keeps what it has drawn ready (at 0 it throws it away)
+const UNSEEN = 0.0015
+
+/* One flight. dir: where it comes from, in degrees clockwise from the right; at, ms: when; near: its size at the start,
+   above 1 is close to the camera; spin: degrees it turns on the way; tilt: how far it leans, about x and y; bow: how far
+   its path bends, as a part of its length; rest: where it lands, off its place (parts of the folder's size, degrees). */
+type Flight = { dir: number; at: number; ms: number; near: number; spin: number; tilt: [number, number]; bow: number; rest: [number, number, number] }
+const flight = (dir: number, at: number, ms: number, near: number, spin: number, tilt: [number, number], bow: number, rest: [number, number, number] = [0, 0, 0]): Flight => ({ dir, at, ms, near, spin, tilt, bow, rest })
+
+/* The loose pages, there only during the opening: they end up under the pages that stay. In the order they lie, bottom to
+   top. Starts come in gusts. Phones get the ones marked lite. */
+type Loose = { f: Flight; tone: 0 | 1 | 2; ruled?: boolean; lite?: boolean }
+const LOOSE: Loose[] = [
+  { f: flight(207, -170, 1180, 1.25, -74, [22, -14], 0.16, [-0.014, 0.012, -3.4]), tone: 0, lite: true },
+  { f: flight(38, -120, 1040, 1.7, 96, [-16, 24], -0.2, [0.016, -0.01, 2.8]), tone: 1, ruled: true, lite: true },
+  { f: flight(318, -60, 1290, 0.74, -46, [26, 10], 0.12, [0.006, 0.016, -1.7]), tone: 2 },
+  { f: flight(131, 20, 1000, 1.5, 63, [14, 28], 0.22, [-0.018, -0.006, 3.6]), tone: 0, lite: true },
+  { f: flight(269, 95, 1330, 0.68, -112, [-30, -8], -0.15, [0.012, 0.008, -2.3]), tone: 1, lite: true },
+  { f: flight(84, 160, 930, 2.5, 34, [-24, -12], 0.1, [-0.006, -0.016, 1.5]), tone: 2 },
+  { f: flight(4, 335, 1170, 0.95, 82, [10, -30], 0.24, [0.02, 0.004, 4.1]), tone: 0, ruled: true, lite: true },
+  { f: flight(231, 370, 1090, 1.35, -57, [20, 20], -0.18, [-0.01, 0.014, -2.9]), tone: 1 },
+  { f: flight(157, 400, 1240, 0.84, 124, [-12, 26], 0.14, [-0.02, -0.012, 2.1]), tone: 2 },
+  { f: flight(294, 445, 990, 1.6, -86, [-26, 14], 0.2, [0.008, -0.014, -3.8]), tone: 0, lite: true },
+  { f: flight(60, 525, 1130, 1.1, -39, [18, -22], -0.24, [0.014, 0.01, 1.9]), tone: 1, ruled: true },
+  { f: flight(186, 560, 940, 2.2, 51, [-14, -26], 0.12, [-0.016, 0.006, -1.4]), tone: 0, lite: true },
+  { f: flight(343, 700, 1200, 0.8, -97, [24, 16], -0.13, [0.018, -0.008, 3.2]), tone: 2 },
+  { f: flight(109, 815, 1030, 1.4, 71, [-20, 18], 0.19, [-0.008, 0.012, -2.6]), tone: 1, lite: true },
+  { f: flight(251, 850, 1090, 1.15, -64, [16, -24], 0.17, [0.01, -0.01, 2.4]), tone: 0 },
+]
+// the three that stay come last, on top
+const PAPER_FLY = [
+  flight(24, 900, 1110, 1.3, 88, [-22, 12], -0.16, [0.012, 0.01, 3]),
+  flight(222, 965, 1050, 1.8, -52, [18, 22], 0.21, [-0.014, -0.008, -3.3]),
+  flight(301, 1015, 1070, 1.2, 68, [-16, -20], -0.19, [0.01, 0.012, 2.6]),
+]
+const BACK_FLY = flight(47, -140, 1120, 1.3, 40, [0, 0], 0.12)
+const COVER_FLY = flight(172, 60, 1180, 1.15, -44, [0, 0], -0.12)
+
+const smooth = (v: number) => {
+  const x = clamp01(v)
+  return x * x * x * (x * (x * 6 - 15) + 10)
+}
+// 1 while the cover lies open, 0 once it is shut: it lifts off slowly, falls, and is caught by the air under it
+const coverAt = (ms: number) => Math.pow(1 - Math.pow(clamp01((ms - SHUT[0]) / (SHUT[1] - SHUT[0])), 1.7), 2.1)
+// the camera drifts from the start, then swings overhead with the cover: 0 at an angle, 1 straight above
+const cameraAt = (ms: number) => 0.16 * smooth((ms + 500) / 2700) + 0.84 * smooth((ms - 1050) / 1850)
+
+function paperTimeline(root: HTMLElement, L: Layout) {
+  const all: Animation[] = []
+  const get = (sel: string) => root.querySelector<HTMLElement>(sel)
+  // (endDelay: they all end together, so every one always reads the same time)
+  const add = (el: Element | null, from: number, to: number, frames: Keyframe[], easing = "linear") => {
+    if (!el) return
+    const a = el.animate(frames, { delay: from, duration: to - from, endDelay: INTRO_MS - to, fill: "both", easing })
+    a.pause()
+    all.push(a)
+  }
+  // a curve worked out here becomes evenly spaced keyframes
+  const trace = (el: Element | null, from: number, to: number, at: (ms: number) => Keyframe) => {
+    const n = Math.ceil((to - from) / 30)
+    add(el, from, to, Array.from({ length: n + 1 }, (_, i) => at(from + ((to - from) * i) / n)))
+  }
+
+  const lens = L.compact ? { p: 1100, x: 38, z: -9, s: 0.8 } : { p: 1500, x: 50, z: -15, s: 0.86 }
+  const camera = (ms: number) => {
+    const k = 1 - cameraAt(ms)
+    return "perspective(" + lens.p + "px) rotateX(" + (lens.x * k).toFixed(3) + "deg) rotateZ(" + (lens.z * k).toFixed(3) + "deg) scale(" + (1 - (1 - lens.s) * k).toFixed(5) + ")"
+  }
+  trace(get(".ffl-rig"), 0, 2900, (ms) => ({ transform: camera(ms) }))
+
+  /* How far out a flight starts: just off the screen, whatever its shape, as seen by the camera at that moment. So no
+     sheet appears out of nowhere, and none spends its time travelling where nobody sees it. */
+  const outside = (f: Flight, cx: number, cy: number, w: number, h: number) => {
+    const m = new DOMMatrix(camera(f.at))
+    const a = (f.dir * Math.PI) / 180
+    const reach = (Math.hypot(w, h) / 2) * f.near
+    for (let d = 100; d < 6000; d += 40) {
+      const x = cx + Math.cos(a) * d - L.W / 2
+      const y = cy + Math.sin(a) * d - L.cy
+      let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity, behind = false
+      for (let i = 0; i < 8; i++) {
+        const q = m.transformPoint(new DOMPoint(x + Math.cos((i * Math.PI) / 4) * reach, y + Math.sin((i * Math.PI) / 4) * reach))
+        if (q.w <= 0.05) behind = true
+        l = Math.min(l, q.x / q.w); r = Math.max(r, q.x / q.w)
+        t = Math.min(t, q.y / q.w); b = Math.max(b, q.y / q.w)
+      }
+      if (behind || r < -L.W / 2 - 10 || l > L.W / 2 + 10 || b < -L.cy - 10 || t > L.H - L.cy + 10) return d
+    }
+    return 6000
+  }
+  // where a flight is at a moment: quick at first, then a long soft settle; it straightens up a little after it arrives
+  const along = (f: Flight, dist: number, ms: number) => {
+    const u = clamp01((ms - f.at) / f.ms)
+    const left = Math.pow(1 - u, 3.3)
+    const turn = Math.pow(1 - u, 2.7)
+    const a = (f.dir * Math.PI) / 180
+    const side = f.bow * dist * 4 * left * (1 - left)
+    const off = 1 - smooth((ms - SQUARE[0]) / (SQUARE[1] - SQUARE[0]))
+    return {
+      x: Math.cos(a) * dist * left - Math.sin(a) * side + f.rest[0] * L.fw * off,
+      y: Math.sin(a) * dist * left + Math.cos(a) * side + f.rest[1] * L.fh * off,
+      r: f.spin * turn + f.rest[2] * off,
+      s: 1 + (f.near - 1) * left,
+      lean: turn,
+    }
+  }
+  const px = (v: number) => v.toFixed(2) + "px"
+
+  // the paper. r: the angle each one keeps
+  const loose = [...root.querySelectorAll<HTMLElement>(".ffl-loose")]
+  const kept = [...root.querySelectorAll<HTMLElement>(".ffl-paper:not(.ffl-loose)")]
+  const pages = [
+    ...loose.map((el) => ({ el, f: LOOSE[Number(el.dataset.i)].f, r: 0 })),
+    ...kept.map((el, i) => ({ el, f: PAPER_FLY[i], r: PAPER[i].r })),
+  ]
+  // the open folder's place on the stage when the paper lands on it
+  const bx = L.compact ? L.closed.x : L.W / 2 - SPINE * L.fw
+  for (const { el, f, r } of pages) {
+    // (it waits unseen: where it starts is off the screen by the time it sets off, not always before)
+    if (f.at > 0) add(el, f.at - 1, f.at, [{ opacity: UNSEEN }, { opacity: 1 }])
+    const dist = outside(f, bx + el.offsetLeft + el.offsetWidth / 2, L.closed.y + el.offsetTop + el.offsetHeight / 2, el.offsetWidth, el.offsetHeight)
+    trace(el, f.at, SQUARE[1], (ms) => {
+      const q = along(f, dist, ms)
+      return {
+        transform: "translate3d(" + px(q.x) + "," + px(q.y) + ",0) rotateX(" + (f.tilt[0] * q.lean).toFixed(2) + "deg) rotateY(" + (f.tilt[1] * q.lean).toFixed(2) + "deg) rotate(" + (q.r + r).toFixed(3) + "deg) scale(" + q.s.toFixed(4) + ")",
+      }
+    })
+  }
+  // the folder's own parts. paint() writes the cover's transform, so these use the separate properties
+  const part = (f: Flight, cx: number, w: number, sels: string[]) => {
+    const dist = outside(f, bx + cx, L.cy, w, L.fh)
+    for (const sel of sels) {
+      if (f.at > 0) add(get(sel), f.at - 1, f.at, [{ opacity: UNSEEN }, { opacity: 1 }])
+      trace(get(sel), f.at, f.at + f.ms, (ms) => {
+        const q = along(f, dist, ms)
+        return { translate: px(q.x) + " " + px(q.y), rotate: q.r.toFixed(3) + "deg", scale: q.s.toFixed(4) }
+      })
+    }
+  }
+  part(BACK_FLY, L.fw / 2, L.fw, [".ffl-back", ".ffl-tab", ".ffl-spine"])
+  part(COVER_FLY, L.fw * (SPINE - 0.5), L.fw, [".ffl-cover"])
+
+  // the clip slides in over the table and snaps on; the folder gives a little
+  const clip = get(".ffl-bclip")
+  const from = (L.W - L.jaw.x) * 1.1 + L.bcW * 1.4
+  add(clip, 2180, 2200, [{ opacity: UNSEEN }, { opacity: 1 }])
+  add(clip, 2200, BITE, [
+    { translate: px(from) + " " + px(L.fh * 0.16), rotate: "38deg", easing: "cubic-bezier(.2,.55,.55,.95)" },
+    { translate: px(L.bcW * 0.7) + " " + px(L.fh * 0.014), rotate: "8deg", offset: 0.76, easing: "cubic-bezier(.4,.25,.8,.7)" },
+    { translate: "0px 0px", rotate: "0deg" },
+  ])
+  add(get(".ffl-shell"), BITE, BITE + 260, [
+    { translate: "0px 0px" },
+    { translate: "-3px 0px", offset: 0.2, easing: "cubic-bezier(.3,0,.3,1)" },
+    { translate: "0px 0px" },
+  ])
+  // one soft light crosses the cover
+  const band = get(".ffl-band")
+  add(band, 2560, 3180, [{ transform: "translateX(-85%)" }, { transform: "translateX(85%)" }], "cubic-bezier(.4,.1,.5,1)")
+  add(band, 2560, 3180, [{ opacity: UNSEEN }, { opacity: 1, offset: 0.35 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }])
+  add(get(".ffl-glow"), 0, 1200, [{ opacity: UNSEEN }, { opacity: 1 }], "ease-out")
+  add(get(".ffl-hint"), 2700, INTRO_MS, [{ opacity: 0 }, { opacity: 1 }], "ease-out")
+  return all
+}
 
 export function FrostedFolderLookbook({
   title = "File 01",
@@ -429,12 +566,12 @@ export function FrostedFolderLookbook({
   const glossRef = React.useRef(null as SVGRectElement | null)
   const spotRef = React.useRef(null as HTMLDivElement | null)
   const glareRef = React.useRef(null as HTMLDivElement | null)
-  // the opening animation's phase (see the CSS), 0 when it isn't playing
-  const [phase, setPhase] = React.useState<0 | 1 | 2 | 3>(intro && !defaultOpen ? 1 : 0)
+  // true from the first render until the opening animation has finished
+  const [introOn, setIntroOn] = React.useState(intro && !defaultOpen)
   const m = React.useRef({
-    // the intro starts with the folder laid open, then lets the springs close it; hold keeps them still until then
-    hold: phase === 1, closing: false,
-    L: null as Layout | null, S: restState(n, defaultOpen || phase === 1), open: defaultOpen, raf: 0, last: 0, reduced: false,
+    // hold: the opening animation has the folder; the springs and the pointer wait until it is over
+    hold: introOn,
+    L: null as Layout | null, S: restState(n, defaultOpen), open: defaultOpen, raf: 0, last: 0, reduced: false,
     mx: 0, my: 0, tx: 0, ty: 0, vx: 0, vy: 0, hover: 0, lift: 0, vl: 0,
     rot: [] as number[], suspended: false, metal: "", gx: "0.0", back: false, front: "",
     rect: null as DOMRect | null, flat: false, hidden: false,
@@ -443,7 +580,10 @@ export function FrostedFolderLookbook({
   // touch screens and narrow windows (html.lite): the folder doesn't tilt and the light spot doesn't move
   const [flat, setFlat] = React.useState(isLite)
   m.current.flat = flat
+  // how many prints have their picture drawn: none during the opening, then one more every few frames
+  const [pics, setPics] = React.useState(introOn ? 0 : 4)
   const hintRef = React.useRef(null as HTMLButtonElement | null)
+  const veilRef = React.useRef(null as HTMLDivElement | null)
   const btnRefs = React.useRef([] as (HTMLButtonElement | null)[])
 
   React.useImperativeHandle(
@@ -459,9 +599,6 @@ export function FrostedFolderLookbook({
     [],
   )
 
-  const introOn = phase > 0
-  const [skipped, setSkipped] = React.useState(false)
-  const [shown, setShown] = React.useState(() => typeof document === "undefined" || !document.hidden)
   const introEnd = React.useRef(onIntroEnd)
   introEnd.current = onIntroEnd
 
@@ -492,6 +629,8 @@ export function FrostedFolderLookbook({
       s.back = !P.front
       if (s.back) cover.setAttribute("data-back", "")
       else cover.removeAttribute("data-back")
+      // (during the opening the paper changes places with the cover at that moment too)
+      rootRef.current?.toggleAttribute("data-over", s.back && s.hold)
     }
     const z = P.front ? "2" : "6"
     const restack = z !== s.front
@@ -554,12 +693,7 @@ export function FrostedFolderLookbook({
         s.S = restState(s.S.prints.length, s.open)
         s.tx = s.ty = s.vx = s.vy = s.lift = s.vl = 0
       } else {
-        still = step(s.S, s.open, s.closing ? dt * 1.2 : dt)
-        // the intro's folder is shut and its clip is home: on to the last phase
-        if (s.closing && s.S.cover === 0 && s.S.clip < 0.04) {
-          s.closing = false
-          setPhase(3)
-        }
+        still = step(s.S, s.open, dt)
         // tilt and lift ride on springs too, so the folder has some weight when the pointer moves (not on phones)
         let left = s.flat ? 0 : dt / 1000
         if (s.flat) s.mx = s.my = s.tx = s.ty = s.vx = s.vy = s.hover = s.lift = s.vl = 0
@@ -648,67 +782,191 @@ export function FrostedFolderLookbook({
     paint()
   }, [L, paint])
 
-  // p1 is over: let the springs close the folder
-  const closeUp = React.useCallback(() => {
+  // ---- the opening animation (see paperTimeline)
+  const [ready, setReady] = React.useState(false) // the folder's own images are in, and the tab has been visible
+  const clock = React.useRef({ all: [] as Animation[], time: 0, playing: false, leaving: false })
+  // puts the folder where the clock says: the cover is the one part paint() moves
+  const drive = React.useCallback((ms: number) => {
     const s = m.current
-    s.hold = false
-    s.closing = true
-    setPhase(2)
-    kick()
-  }, [kick])
-  const endIntro = React.useCallback(() => {
-    setPhase(0)
-    introEnd.current?.()
-  }, [])
-  // any press, key or scroll goes straight to the closed folder
-  const skipIntro = React.useCallback(() => {
-    const s = m.current
-    s.hold = s.closing = false
-    s.S = restState(s.S.prints.length, false)
+    const cover = coverAt(ms)
+    if (cover === s.S.cover) return
+    s.S = { ...restState(s.S.prints.length, false), cover }
     paint()
-    setSkipped(true)
-    endIntro()
+  }, [paint])
+  // hands the closed folder over to the springs. fade: it comes out of the dark, when the opening was cut short
+  const endIntro = React.useCallback((fade = 0) => {
+    const s = m.current
+    if (!s.hold) return
+    drive(INTRO_MS)
+    s.hold = false
+    rootRef.current?.removeAttribute("data-over")
+    if (fade && !s.reduced) {
+      const parts = rootRef.current?.querySelectorAll(".ffl-rig,.ffl-hint,.ffl-glow") || []
+      for (const el of parts) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fade, easing: "ease-out" })
+    }
+    setIntroOn(false)
+    introEnd.current?.()
     kick()
-  }, [endIntro, kick, paint])
+  }, [drive, kick])
+  // a press, key or scroll: straight to the closed folder, within 0.3 s
+  const finishIntro = React.useCallback(() => {
+    const t = clock.current
+    if (t.leaving) return
+    t.leaving = true
+    const ms = Number(t.all[0]?.currentTime) || 0
+    const veil = veilRef.current
+    if (!t.playing || !veil) return endIntro(200)
+    // the cover is nearly shut: the rest plays quickly. Any earlier, the table goes dark for a moment and the folder is there
+    if (ms > 2250) {
+      for (const a of t.all) a.updatePlaybackRate((INTRO_MS - ms) / 200)
+      return
+    }
+    veil.style.display = ""
+    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 70, easing: "ease-in", fill: "forwards" }).onfinish = () => endIntro(150)
+  }, [endIntro])
   React.useEffect(() => {
     if (!introOn) return
-    const onVisible = () => {
-      if (!document.hidden) setShown(true)
+    let off = false
+    let loaded = false
+    const check = () => {
+      if (!off && loaded && !document.hidden) setReady(true)
     }
+    const image = (src: string) => {
+      const im = new Image()
+      im.src = src
+      return im.decode().catch(() => null)
+    }
+    const own = [GRAIN, ...[SHADOW.pclipCompact, SHADOW.bclipCompact, SHADOW.pclipWide, SHADOW.bclipWide].map((b) => b.href)]
+    // something that is stuck doesn't hold the page back for long
+    void Promise.race([Promise.all(own.map(image)), new Promise((f) => window.setTimeout(f, 800))]).then(() => {
+      loaded = true
+      check()
+    })
+    const onVisible = () => {
+      check()
+      if (clock.current.playing) for (const a of clock.current.all) {
+        if (a.playState === "finished") continue
+        if (document.hidden) a.pause()
+        else a.play()
+      }
+    }
+    document.addEventListener("visibilitychange", onVisible)
     const onSkip = (e: Event) => {
-      // the press that skips does only that: its click must not also open the folder
+      // the press that ends it does only that: its click (or a double click) must not also open the folder
       if (e.type !== "wheel") {
         const eat = (c: Event) => {
           c.stopPropagation()
           c.preventDefault()
         }
         const up = e.type === "keydown" ? "keyup" : "pointerup"
-        const done = () =>
-          window.setTimeout(() => {
-            window.removeEventListener("click", eat, true)
-            window.removeEventListener(up, done, true)
-            window.removeEventListener("pointercancel", done, true)
-          }, 50)
+        const done = () => {
+          window.removeEventListener(up, done, true)
+          window.removeEventListener("pointercancel", done, true)
+          window.setTimeout(() => window.removeEventListener("click", eat, true), 300)
+        }
         window.addEventListener("click", eat, true)
         window.addEventListener(up, done, true)
         window.addEventListener("pointercancel", done, true)
       }
-      skipIntro()
+      finishIntro()
     }
-    const skips = ["pointerdown", "keydown", "wheel"] as const
     const opts = { capture: true, passive: true }
-    onVisible()
-    document.addEventListener("visibilitychange", onVisible)
+    const skips = ["pointerdown", "keydown", "wheel"] as const
     for (const k of skips) window.addEventListener(k, onSkip, opts)
     return () => {
+      off = true
       document.removeEventListener("visibilitychange", onVisible)
       for (const k of skips) window.removeEventListener(k, onSkip, opts)
     }
-  }, [introOn, skipIntro])
-  // opened some other way (a #hash link): no intro over an open folder
+  }, [introOn, finishIntro])
+  // builds the timeline; a resize in the middle builds it again for the new layout and carries on from the same moment
+  React.useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!introOn || !ready || !L || !root) return
+    const t = clock.current
+    let raf = 0
+    if (m.current.reduced) {
+      // reduced motion: the closed folder fades in
+      t.all = Array.from(root.querySelectorAll(".ffl-rig,.ffl-hint,.ffl-glow"), (el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "both" }))
+      if (veilRef.current) veilRef.current.style.display = "none"
+      t.all[0].onfinish = () => endIntro()
+    } else {
+      t.all = paperTimeline(root, L)
+      const seek = (ms: number) => {
+        for (const a of t.all) a.currentTime = ms
+        drive(ms)
+      }
+      const follow = () => {
+        drive(Number(t.all[0].currentTime))
+        raf = requestAnimationFrame(follow)
+      }
+      const play = () => {
+        t.playing = true
+        if (veilRef.current && !t.leaving) veilRef.current.style.display = "none"
+        seek(t.time)
+        for (const a of t.all) {
+          a.playbackRate = m.current.flat ? LITE_RATE : 1
+          if (!document.hidden) a.play()
+        }
+        follow()
+      }
+      t.all[0].onfinish = () => endIntro()
+      if (t.playing) play()
+      else {
+        // the rehearsal: a frame for each moment, then it waits until the frames come quickly again
+        const from = performance.now()
+        let i = 0
+        let last = from
+        let quick = 0
+        const next = () => {
+          const now = performance.now()
+          quick = i > REHEARSE.length && now - last < 25 ? quick + 1 : 0
+          last = now
+          if (quick >= 2 || now - from > REHEARSE_MAX) return play()
+          if (i < REHEARSE.length) seek(REHEARSE[i])
+          i++
+          raf = requestAnimationFrame(next)
+        }
+        next()
+      }
+    }
+    return () => {
+      cancelAnimationFrame(raf)
+      if (t.playing) t.time = Number(t.all[0].currentTime) || 0
+      for (const a of t.all) {
+        a.onfinish = null
+        a.cancel()
+      }
+      t.all = []
+    }
+  }, [introOn, ready, L, flat, drive, endIntro])
+  // the browser keeps the slightly softer lettering it drew while the cover was turning: have it drawn afresh, in place
+  const played = React.useRef(introOn)
+  React.useLayoutEffect(() => {
+    const face = faceRef.current
+    if (introOn || !played.current || !face) return
+    played.current = false
+    face.style.display = "none"
+    void face.offsetWidth
+    face.style.display = ""
+  }, [introOn])
+  // the prints' pictures, one by one once the folder is resting (all at once if it is opened first)
   React.useEffect(() => {
-    if (introOn && open) skipIntro()
-  }, [introOn, open, skipIntro])
+    if (pics >= 4 || introOn) return
+    if (open) return setPics(4)
+    let raf = 0
+    let frames = 0
+    const next = () => {
+      if (++frames < 4) raf = requestAnimationFrame(next)
+      else setPics((k) => k + 1)
+    }
+    raf = requestAnimationFrame(next)
+    return () => cancelAnimationFrame(raf)
+  }, [pics, introOn, open])
+  // opened some other way (a #hash link): no opening over an open folder
+  React.useEffect(() => {
+    if (introOn && open) endIntro(300)
+  }, [introOn, open, endIntro])
 
   const toggle = React.useCallback(
     (next?: boolean) => {
@@ -789,17 +1047,13 @@ export function FrostedFolderLookbook({
   return (
     <div
       ref={rootRef}
-      className={"ffl-root" + (open ? " ffl-open" : "") + (L && L.compact ? " ffl-compact" : "") + (skipped ? " ffl-skipped" : "") + (introOn ? " ffl-intro ffl-p" + phase + (L && shown ? "" : " ffl-wait") : "") + (className ? " " + className : "")}
+      className={"ffl-root" + (open ? " ffl-open" : "") + (L && L.compact ? " ffl-compact" : "") + (introOn ? " ffl-intro" : "") + (className ? " " + className : "")}
       style={{ ...vars, height, minHeight: height }}
       onPointerMove={flat ? undefined : onPointerMove}
       onPointerLeave={flat ? undefined : onPointerLeave}
     >
       <style dangerouslySetInnerHTML={{ __html: STYLE }} />
-      <div
-        className="ffl-glow"
-        aria-hidden="true"
-        onAnimationEnd={phase === 1 ? (e) => { if (e.animationName === "ffl-i-cue") closeUp() } : undefined}
-      />
+      <div className="ffl-glow" aria-hidden="true" />
       <div className="ffl-rig" style={{ visibility: L ? "visible" : "hidden" }}>
         <div
           ref={shellRef}
@@ -809,25 +1063,28 @@ export function FrostedFolderLookbook({
           onPointerEnter={flat ? undefined : onHover(1)}
           onPointerLeave={flat ? undefined : onHover(0)}
         >
-          <div className="ffl-back ffl-fly" aria-hidden="true" style={fly(35, 0.05, 30)} />
-          {L && !L.compact ? <div className="ffl-tab ffl-fly" aria-hidden="true" style={fly(0, 0.35, 90)} /> : null}
-          {phase === 1
-            ? LOOSE.map((k, i) => (
-                <div
-                  key={"loose" + i}
-                  className={"ffl-paper ffl-fly" + (i % 3 === 1 ? " ffl-ruled" : "")}
-                  aria-hidden="true"
-                  style={{ left: "13.5%", top: "5%", width: "84%", height: "90%", transform: "rotate(" + k.r + "deg)", ...fly(k.dir, k.delay, k.spin) }}
-                />
-              ))
+          <div className="ffl-back" aria-hidden="true" />
+          {/* (this and the spine turn about the folder's middle, with the back, when it flies in) */}
+          {L && !L.compact ? <div className="ffl-tab" aria-hidden="true" style={{ transformOrigin: (1 - fw / 2).toFixed(1) + "px " + (-0.02 * fh).toFixed(1) + "px" }} /> : null}
+          {introOn && L
+            ? LOOSE.map((k, i) =>
+                flat && !k.lite ? null : (
+                  <div
+                    key={"loose" + i}
+                    data-i={i}
+                    className={"ffl-paper ffl-loose ffl-t" + k.tone + (k.ruled ? " ffl-ruled" : "")}
+                    aria-hidden="true"
+                    style={{ left: "13.5%", top: "5%", width: "84%", height: "90%" }}
+                  />
+                ),
+              )
             : null}
           {PAPER.map((k, i) => (
             <div
               key={i}
-              className={"ffl-paper ffl-fly" + (i === PAPER.length - 1 ? " ffl-ruled" : "")}
+              className={"ffl-paper" + (i === PAPER.length - 1 ? " ffl-ruled" : "")}
               aria-hidden="true"
               style={{
-                ...fly(PAPER_DIR[i], 1.18 + i * 0.09, i % 2 ? -70 : 60),
                 left: ((0.5 + k.dx - k.w / 2) * 100).toFixed(2) + "%",
                 top: ((0.5 + k.dy - k.h / 2) * 100).toFixed(2) + "%",
                 width: (k.w * 100).toFixed(2) + "%",
@@ -859,8 +1116,7 @@ export function FrostedFolderLookbook({
                 ref={(el) => {
                   btnRefs.current[i] = el
                 }}
-                className="ffl-in ffl-fly"
-                style={fly(PRINT_DIR[i], 1.45 + i * 0.13, i % 2 ? 65 : -55)}
+                className="ffl-in"
                 tabIndex={open ? 0 : -1}
                 aria-label={(sh.code ? sh.code + ": " : "") + sh.title + (sh.detail ? ". " + sh.detail : "")}
                 aria-haspopup="dialog"
@@ -872,7 +1128,7 @@ export function FrostedFolderLookbook({
               >
                 <span className="ffl-photo" style={{ display: "block" }}>
                   {sh.preview ? (
-                    <span className="ffl-pv" role="img" aria-label={sh.alt || sh.title}>
+                    <span className="ffl-pv" role="img" aria-label={sh.alt || sh.title} style={i < pics ? undefined : { visibility: "hidden" }}>
                       {sh.preview}
                     </span>
                   ) : sh.image ? (
@@ -887,14 +1143,14 @@ export function FrostedFolderLookbook({
               </button>
             </div>
           ))}
-          <div ref={coverRef} className="ffl-cover ffl-fly" style={{ ...fly(180, 0.12, -35), left: SPINE * 100 + "%", transformOrigin: "0 50%" }}>
+          <div ref={coverRef} className="ffl-cover" style={{ left: SPINE * 100 + "%", transformOrigin: "0 50%" }}>
             {flat ? null : (
               <div className="ffl-sheen" aria-hidden="true">
                 <div ref={spotRef} className="ffl-spot" />
                 <div ref={glareRef} className="ffl-glare" />
-                {phase === 3 ? <div className="ffl-glint" /> : null}
               </div>
             )}
+            {introOn ? <div className="ffl-light" aria-hidden="true"><div className="ffl-band" /></div> : null}
             <div ref={faceRef} className="ffl-face">
               <div className="ffl-head">
                 <h2 className="ffl-title">{title}</h2>
@@ -954,14 +1210,14 @@ export function FrostedFolderLookbook({
               </svg>
             </div>
           </div>
-          <div className="ffl-spine ffl-fly" style={{ ...fly(270, 0.22, 60), width: SPINE * 100 + "%" }} aria-hidden="true" />
+          <div className="ffl-spine" style={{ width: SPINE * 100 + "%", transformOrigin: fw / 2 + "px 50%" }} aria-hidden="true" />
           <svg
             ref={bclipRef}
-            className="ffl-bclip ffl-fly"
+            className="ffl-bclip"
             viewBox="0 0 120 64"
             width={bcW}
             height={bcW * (64 / 120)}
-            style={{ ...fly(50, 1.85, 200), marginLeft: fw - bcW * (104 / 120), marginTop: fh * 0.415 - bcW * (32 / 120), transformOrigin: "80% 50%" }}
+            style={{ marginLeft: fw - bcW * (104 / 120), marginTop: fh * 0.415 - bcW * (32 / 120), transformOrigin: "80% 50%" }}
             aria-hidden="true"
           >
             <defs>
@@ -994,13 +1250,11 @@ export function FrostedFolderLookbook({
           </svg>
         </div>
       </div>
-      {phase === 3 && L ? (
-        <div className="ffl-ring" aria-hidden="true" style={{ left: L.jaw.x - fw * 0.9, top: L.jaw.y - fw * 0.9, width: fw * 1.8, height: fw * 1.8 }} />
-      ) : null}
-      <button ref={hintRef} type="button" className="ffl-hint" style={{ bottom: L ? L.vp : 18, height: HINT_H }} aria-expanded={open} onClick={() => toggle()} onAnimationEnd={phase === 3 ? endIntro : undefined}>
+      <button ref={hintRef} type="button" className="ffl-hint" style={{ bottom: L ? L.vp : 18, height: HINT_H }} aria-expanded={open} onClick={() => toggle()}>
         <i aria-hidden="true" />
-        {phase === 1 || phase === 2 ? "Skip intro" : open ? closeLabel : openLabel}
+        {open ? closeLabel : openLabel}
       </button>
+      {introOn ? <div ref={veilRef} className="ffl-veil" aria-hidden="true" /> : null}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-// Round 05: frame times during the opening. node scripts/intro-fps.mjs <url of a production build> [runs]
+// Round 07: frame times during the opening. node scripts/intro-fps.mjs <url of a production build> [runs]
 import { chromium } from "playwright-core"
 const url = process.argv[2] || "http://localhost:4188/"
 const runs = Number(process.argv[3]) || 3

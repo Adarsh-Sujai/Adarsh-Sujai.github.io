@@ -1,4 +1,4 @@
-// Round 05: behaviour of the opening. node scripts/intro-check.mjs [url]
+// Round 07: behaviour of the opening. node scripts/intro-check.mjs [url]
 import { chromium } from "playwright-core"
 import sharp from "sharp"
 const url = process.argv[2] || "http://localhost:5179/"
@@ -32,29 +32,36 @@ const state = (page) => page.evaluate(() => ({ intro: !!document.querySelector("
 const frames = async (name, opt, rate) => {
   const page = await open(opt)
   await freeze(page)
-  // where the overlay ends, against the cover's own lettering, glyph line by glyph line
-  await seek(page, 1200)
-  const off = await page.evaluate(() => {
-    const rects = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()] }
-    const a = rects(document.querySelector(".ffl-title")).filter((r) => r.width > 5)
-    const b = [...document.querySelectorAll(".ffl-big>span>span")].map((e) => rects(e)[0])
-    return Math.max(...b.flatMap((r, i) => [r.left - a[i].left, r.right - a[i].right, r.top - a[i].top, r.bottom - a[i].bottom].map(Math.abs)))
-  })
-  say(off <= 1, name + ": the overlay lands on the cover text", off.toFixed(2) + " px off at most")
-  // nothing may stand still before 2.2 s of the timeline: compare frames 50 ms apart
-  let prev = null, least = Infinity, at = 0
-  for (let t = 0; t <= 2200; t += 50) {
+  // the prints and all that is on them turned magenta: a single such pixel in any frame would be a spoiler
+  await page.addStyleTag({ content: ".ffl-in,.ffl-in *{background:#f0f!important;color:#f0f!important;border-color:#f0f!important}" })
+  const pink = (px) => { let n = 0; for (let i = 0; i < px.length; i += 3) if (px[i] - px[i + 1] > 60 && px[i + 2] - px[i + 1] > 60) n++; return n }
+  // nothing may stand still before the end, no print may show, and the lettering only ever sits on the cover
+  let prev = null, least = Infinity, at = 0, spoiled = 0, own = 0, early = 0, seen = -1
+  for (let t = 0; t <= 3100; t += 50) {
     await seek(page, t)
+    const s = await page.evaluate(() => ({
+      own: document.querySelector(".ffl-face").getAnimations({ subtree: true }).length,
+      face: +getComputedStyle(document.querySelector(".ffl-face")).opacity,
+      turn: +document.querySelector(".ffl-cover").style.transform.match(/-?[\d.]+/)[0],
+    }))
+    own += s.own
+    if (s.face && s.turn <= -90) early++
+    if (s.face && seen < 0) seen = t
     const cur = await raw(await page.screenshot())
+    spoiled += pink(cur)
     if (prev) { const n = diff(prev, cur, 6); if (n < least) { least = n; at = t } }
     prev = cur
   }
+  say(spoiled === 0, name + ": no print shows in any frame")
+  say(own === 0 && early === 0, name + ": the lettering has no animation of its own", `first seen at ${Math.round(seen / rate)} ms, as the cover passes edge-on`)
   say(least > 150, name + ": always something moving", `quietest 50 ms ends at ${Math.round(at / rate)} ms: ${least} pixels change`)
-  await seek(page, 2399.9)
+  await seek(page, 3199.9)
   const lastShot = await page.screenshot()
   await page.evaluate(() => __i.forEach((a) => a.play()))
   await isOver(page)
-  await page.waitForTimeout(200)
+  for (let i = 0; i < 8; i++) spoiled += pink(await raw(await page.screenshot()))
+  say(spoiled === 0, name + ": nor once it is over")
+  await page.waitForTimeout(500)
   const after = await raw(await page.screenshot())
   await page.reload({ waitUntil: "networkidle" })
   await page.waitForTimeout(500)
@@ -62,27 +69,40 @@ const frames = async (name, opt, rate) => {
   const plainShot = await page.screenshot()
   const plain = await raw(plainShot)
   const moved = diff(await soft(lastShot), await soft(plainShot), 32)
-  // (text edges still settle by a fraction of a pixel when the browser stops animating it, hence not exactly 0)
-  say(moved <= 100 && diff(after, plain, 2) === 0, name + ": ends on the plain page", `last frame ${moved} of ${Math.round(plain.length / 27)} places differ, after it ${diff(after, plain, 2)}`)
+  // (edges settle by a fraction of a pixel when the browser stops animating a layer, hence not exactly 0)
+  say(moved <= 100 && diff(after, plain, 2) === 0, name + ": ends on the plain page", `last frame ${moved} of ${Math.round(plain.length / 27)} places differ; after it ${diff(after, plain, 2)} pixels by over 2/255`)
   await page.context().close()
 }
-const press = async (name, opt, ms, x, y, opens, how = "mouse") => {
+const press = async (name, opt, ms, x, y, how = "mouse") => {
   const page = await open(opt)
   await started(page)
-  await page.waitForFunction((ms) => performance.now() > 0 && document.querySelector(".ffl-title").getAnimations()[0]?.currentTime / document.querySelector(".ffl-title").getAnimations()[0]?.playbackRate >= ms, ms, { polling: "raf" })
-  const t0 = Date.now()
+  await page.evaluate(() => {
+    // how long until the closed folder is all there, measured in the page
+    const t = (window.__t = {})
+    const start = () => { t.from ??= performance.now() }
+    for (const k of ["pointerdown", "keydown", "wheel"]) window.addEventListener(k, start, true)
+    const f = () => {
+      if (t.from && !document.querySelector(".ffl-intro") && !document.getAnimations().some((a) => !(a instanceof CSSTransition))) t.took = performance.now() - t.from
+      else requestAnimationFrame(f)
+    }
+    f()
+  })
+  await page.waitForFunction((ms) => { const a = document.querySelector(".ffl-hint").getAnimations()[0]; return !a || a.currentTime / a.playbackRate >= ms }, ms, { polling: "raf" })
   if (how === "tap") await page.touchscreen.tap(x, y)
-  else if (how === "key") await page.keyboard.press("a")
   else if (how === "wheel") await page.mouse.wheel(0, 50)
-  else await page.mouse.click(x, y)
-  const now = await state(page)
-  await isOver(page)
-  const took = Date.now() - t0
-  await page.waitForTimeout(opens ? 2300 : 300)
-  const end = await state(page)
-  const clean = await page.evaluate(() => document.getAnimations().filter((a) => !(a instanceof CSSTransition)).length === 0) // (the folder may be tilting to the mouse)
-  if (!clean) console.log("animations left")
-  say(now.open === opens && end.open === opens && clean && took < 600, `${name} at ${ms} ms`, `${opens ? "opens at once" : "stays shut"}, intro over in ${took} ms`)
+  else if (how === "double") await page.mouse.dblclick(x, y)
+  else if (how === "mouse") await page.mouse.click(x, y)
+  else await page.keyboard.press(how)
+  await page.waitForFunction(() => window.__t.took)
+  const took = await page.evaluate(() => window.__t.took)
+  await page.waitForTimeout(500)
+  const shut = !(await state(page)).open
+  // and the next press works as usual
+  if (how === "tap") await page.touchscreen.tap(195, 420)
+  else await page.evaluate(() => document.querySelector(".ffl-hint").click())
+  await page.waitForTimeout(100)
+  const next = (await state(page)).open
+  say(shut && next && took < 320, `${name} at ${ms} ms`, `${shut ? "stays shut" : "OPENED"}, folder there in ${Math.round(took)} ms${next ? "" : ", NEXT PRESS IGNORED"}`)
   await page.context().close()
 }
 const other = async () => {
@@ -91,7 +111,7 @@ const other = async () => {
   await page.waitForTimeout(700)
   await page.setViewportSize({ width: 1100, height: 760 })
   await page.waitForTimeout(150)
-  const t = await page.evaluate(() => document.querySelector(".ffl-title").getAnimations()[0]?.currentTime)
+  const t = await page.evaluate(() => document.querySelector(".ffl-hint").getAnimations()[0]?.currentTime)
   await isOver(page)
   await page.waitForTimeout(200)
   const a = await raw(await page.screenshot())
@@ -106,7 +126,7 @@ const other = async () => {
   page = await ctx.newPage()
   await page.goto(url)
   await page.waitForTimeout(1200)
-  const waits = await page.evaluate(() => !document.querySelector(".ffl-title").getAnimations().length)
+  const waits = await page.evaluate(() => !document.querySelector(".ffl-hint").getAnimations().length)
   const show = (h) => page.evaluate((h) => { window.__h = h; document.dispatchEvent(new Event("visibilitychange")) }, h)
   const clock = () => page.evaluate(() => document.querySelector(".ffl-hint").getAnimations()[0]?.currentTime)
   await show(false)
@@ -118,7 +138,7 @@ const other = async () => {
   const c2 = await clock()
   await show(false)
   await isOver(page)
-  say(waits && c1 > 300 && c1 < 1500 && c1 === c2, "hidden tab: waits, pauses, carries on", `held at ${Math.round(c1)} ms`)
+  say(waits && c1 > 300 && c1 < 2500 && c1 === c2, "hidden tab: waits, pauses, carries on", `held at ${Math.round(c1)} ms`)
   await ctx.close()
 
   page = await (await browser.newContext({ ...D, reducedMotion: "reduce" })).newPage()
@@ -155,11 +175,11 @@ const other = async () => {
   await page.waitForTimeout(500)
   say(!(await state(page)).intro, "storage blocked: straight to the folder")
 }
-await Promise.all([frames("desktop", D, 1), frames("phone", P, 4 / 3), other()])
+await Promise.all([frames("desktop", D, 1), frames("phone", P, 3200 / 2600), other()])
 const jobs = []
-for (const ms of [300, 800, 1300, 1900]) jobs.push(["folder", D, ms, 720, 450, true], ["empty table", D, ms, 60, 850, false])
-for (const ms of [300, 1000]) jobs.push(["phone, folder", P, ms, 195, 420, true, "tap"], ["phone, empty table", P, ms, 195, 20, false, "tap"])
-jobs.push(["hint", D, 900, 720, 859, true], ["any key", D, 700, 0, 0, false, "key"], ["scroll", D, 700, 0, 0, false, "wheel"])
+for (const ms of [100, 700, 1500, 2000, 2400, 2900]) jobs.push(["folder", D, ms, 720, 450])
+for (const ms of [500, 1900]) jobs.push(["phone, folder", P, ms, 195, 420, "tap"])
+jobs.push(["double click", D, 900, 720, 450, "double"], ["hint", D, 900, 720, 859], ["Enter", D, 700, 0, 0, "Enter"], ["Space", D, 700, 0, 0, " "], ["scroll", D, 700, 0, 0, "wheel"])
 for (let i = 0; i < jobs.length; i += 3) await Promise.all(jobs.slice(i, i + 3).map((j) => press(...j)))
 say(!errors.length, "no page or console errors", errors.join(" | "))
 await browser.close()

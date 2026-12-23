@@ -30,10 +30,11 @@ const sheets: FolderSheet[] = portfolio.sections.map((s) => {
   return { preview, alt: s.alt, code: s.code, title: s.title, detail: s.detail }
 })
 
-/* The opening animation plays once per visit (tab session): not on a reload, a direct #link or with reduced motion. */
+/* The opening animation plays once per visit (tab session): not on a reload or a direct #link. With reduced
+   motion it is only a short fade. */
 const INTRO_KEY = "intro-seen"
 const playIntro = (() => {
-  if (hashIndex() >= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false
+  if (hashIndex() >= 0) return false
   try {
     return sessionStorage.getItem(INTRO_KEY) === null
   } catch {

@@ -52,7 +52,7 @@ const hover = await page.evaluate(async () => {
   go("in"); await run(900)
   return { half, back, full: pa, up: y0 - py, stepA, stepY }
 })
-say(hover.full > 2 && hover.full < 3 && Math.abs(hover.back[0]) < 0.05 && Math.abs(hover.back[1]) < 0.5 && hover.stepA < 0.5, "hover loosens the clip and leaves cleanly", `clip ${hover.full.toFixed(1)}deg, prints up ${hover.up.toFixed(0)}px; left at ${hover.half.toFixed(1)}deg it went back to ${hover.back[0].toFixed(2)}; biggest step ${hover.stepA.toFixed(2)}deg / ${hover.stepY.toFixed(1)}px`)
+say(hover.up > 20 && Math.abs(hover.full) < 0.01 && Math.abs(hover.back[1]) < 0.5, "hover lifts the prints and leaves cleanly", `prints up ${hover.up.toFixed(0)}px; left halfway they went back to ${hover.back[1].toFixed(2)}px; biggest step ${hover.stepY.toFixed(1)}px`)
 say(!errors.length, "no page errors", errors.join(" | "))
 await browser.close()
 process.exitCode = bad ? 1 : 0
