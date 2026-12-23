@@ -19,7 +19,7 @@ const shoot = async (u, [w, h, touch, dpr], seen) => {
     r.style.display = "none"; await wait(100); r.style.display = ""; await wait(500)
   })
   const png = await page.screenshot()
-  const text = await page.evaluate(() => [...document.querySelectorAll(".ffl-head > *, .ffl-foot p, .ffl-hint")].map((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return [e.textContent, c.fontFamily, c.fontSize, c.fontWeight, c.letterSpacing, c.color, r.x, r.y, r.width, r.height].join(" ") }).join("\n"))
+  const text = await page.evaluate(() => [...document.querySelectorAll(".ffl-head > *, .ffl-foot p, p.ffl-foot, .ffl-hint")].map((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return [e.textContent, c.fontFamily, c.fontSize, c.fontWeight, c.letterSpacing, c.color, r.x, r.y, r.width, r.height].join(" ") }).join("\n"))
   await ctx.close()
   return { px: await sharp(png).removeAlpha().raw().toBuffer(), text }
 }

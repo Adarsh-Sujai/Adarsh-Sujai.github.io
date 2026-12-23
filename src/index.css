@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Tailwind is only here for its reset. No scanning: it would turn words in the code into classes nobody uses */
+@import "tailwindcss" source(none);
 
 :root {
   --paper: #f6f4ef;
@@ -668,7 +669,6 @@ body {
   padding-bottom: 44px;
   margin-bottom: 40px;
   border-bottom: 1px dashed rgba(48, 43, 34, 0.18);
-  scroll-margin-top: 24px;
 }
 .fp-proj:last-child {
   border-bottom: 0;

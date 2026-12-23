@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import { GRAIN, SHADOW } from "@/assets/baked"
 import { BakedImage } from "@/lib/baked"
@@ -9,43 +7,34 @@ import { BakedImage } from "@/lib/baked"
    lifts the prints inside. Opening it pulls the binder clip off, swings the cover round its
    spine until it lands, and slides the prints out over the table; closing puts it all back. */
 
-/* Portfolio edits (see CREDITS.md): no remote demo images; a print can show a React `preview`
-   instead of a photo; prints are buttons once the folder is open (onSheetSelect); `open` lets the
-   page drive the folder; `suspended` parks it behind a dialog; `hiddenSheet` hides the print whose
-   page is out; the ref exposes each print's element and pose for shared-element transitions. */
+/* Portfolio edits (see CREDITS.md): a print shows a React `preview` instead of a photo; prints are
+   buttons once the folder is open (onSheetSelect); `open` lets the page drive the folder; `suspended`
+   parks it behind a dialog; `hiddenSheet` hides the print whose page is out; the ref exposes each
+   print's element and pose for shared-element transitions. */
 
 export type FolderSheet = {
-  /** Portrait photo, about 3:4. Ignored when `preview` is given. */
-  image?: string
-  /** A composition drawn in the photo area instead of an image. */
-  preview?: React.ReactNode
-  alt?: string
-  /** Small caps label, e.g. "Look 01". */
-  code?: string
+  /** A composition drawn in the photo area. */
+  preview: React.ReactNode
+  /** What the composition shows. */
+  alt: string
+  /** Small caps label, e.g. "File 01". */
+  code: string
   title: string
-  detail?: string
+  detail: string
 }
 
 export type FrostedFolderLookbookProps = {
   /** Cover title, set in spaced capitals. */
-  title?: string
-  subtitle?: string
+  title: string
+  subtitle: string
   /** Third cover line, e.g. a place and a year. */
-  line?: string
+  line: string
   /** Small line at the bottom-left of the cover. */
-  footer?: string
-  /** Liquid chrome wordmark at the bottom-right of the cover. Keep it short. */
-  wordmark?: string
-  /** The sheets inside; the first four are used. */
-  sheets?: FolderSheet[]
+  footer: string
+  /** The sheets inside, at most four. */
+  sheets: FolderSheet[]
   openLabel?: string
   closeLabel?: string
-  /** Plastic colour. */
-  tint?: string
-  /** Sheet paper colour. */
-  paper?: string
-  /** Stage colour. */
-  background?: string
   defaultOpen?: boolean
   /** Controlled open state; leave undefined to let the folder manage itself. */
   open?: boolean
@@ -61,7 +50,6 @@ export type FrostedFolderLookbookProps = {
   /** the opening animation finished or was cut short */
   onIntroEnd?: () => void
   height?: string
-  className?: string
   ref?: React.Ref<FolderHandle>
 }
 
@@ -131,7 +119,7 @@ function layoutFor(W: number, H: number, n: number) {
     ? { x: W / 2 + fw * 0.3, y: closed.y + fh + (hintTop - closed.y - fh) * 0.52, r: -16 }
     : { x: jaw.x + fw * 0.43 + bcW * 0.92, y: closed.y + fh * 0.97, r: 18 }
   const via = compact ? { x: jaw.x + bcW * 0.55, y: jaw.y + (rest.y - jaw.y) * 0.35 } : { x: jaw.x + (rest.x - jaw.x) * 0.85, y: jaw.y }
-  return { W, H, compact, g, vp, cy, fw, fh, closed, pw, ph, gap, cards, n, bcW, jaw, rest, via }
+  return { W, H, compact, vp, cy, fw, fh, closed, pw, ph, cards, n, bcW, jaw, rest, via }
 }
 
 type Layout = ReturnType<typeof layoutFor>
@@ -266,8 +254,7 @@ const isLite = () => typeof document !== "undefined" && document.documentElement
 
 const CSS =
   // the stage is its own island: nothing that moves inside it makes the browser lay out or repaint anything outside
-  ".ffl-root{position:relative;overflow:hidden;width:100%;background:var(--ffl-bg);color:#dff3f6;font-family:ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate;contain:layout paint}" +
-  ".ffl-root img{max-width:none}" +
+  ".ffl-root{--ffl-bg:#090a08;--ffl-tint:#62c8d4;--ffl-paper:var(--paper);position:relative;overflow:hidden;width:100%;background:var(--ffl-bg);color:#dff3f6;font-family:ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate;contain:layout paint}" +
   ".ffl-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(52% 46% at 50% 47%,color-mix(in srgb,var(--ffl-tint) 13%,transparent),transparent 72%)}" +
   ".ffl-rig{position:absolute;inset:0;perspective:1900px}" +
   // the tilt pivots on the middle of the stage; the transform written each frame carries that point itself (see paint)
@@ -289,13 +276,12 @@ const CSS =
   "[data-moving] .ffl-shell,[data-moving] .ffl-sheet,[data-moving] .ffl-cover,[data-moving] .ffl-bclip,[data-moving] .ffl-spot{will-change:transform}" +
   "[data-moving] .ffl-glare{will-change:opacity}" +
   ".ffl-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--ffl-m);background:var(--ffl-paper);border-radius:2px;box-shadow:0 0 0 1px rgba(40,36,30,.16),0 10px 24px -10px rgba(0,0,0,.62);transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s}" +
-  ".ffl-photo{position:relative;flex:1 1 0;min-height:0;overflow:hidden;contain:paint;background:#1c1d1e}" +
-  ".ffl-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}" +
+  ".ffl-photo{display:block;position:relative;flex:1 1 0;min-height:0;overflow:hidden;contain:paint;background:#1c1d1e}" +
   ".ffl-cap{flex:none;display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:3px;align-items:baseline;padding-top:var(--ffl-m);color:#10242b;font-size:var(--ffl-c);line-height:1.25}" +
   ".ffl-name{font-weight:600;letter-spacing:-.005em;white-space:nowrap}" +
   ".ffl-code{font-size:.78em;letter-spacing:.16em;text-transform:uppercase;color:#66635d;white-space:nowrap}" +
   ".ffl-det{grid-column:1 / -1;font-size:.86em;color:#66635d;white-space:nowrap}" +
-    ".ffl-open .ffl-sheet:hover .ffl-in{transform:translateY(-8px);box-shadow:0 0 0 1px rgba(40,36,30,.14),0 26px 44px -14px rgba(0,0,0,.7)}" +
+  ".ffl-open .ffl-sheet:hover .ffl-in{transform:translateY(-8px);box-shadow:0 0 0 1px rgba(40,36,30,.14),0 26px 44px -14px rgba(0,0,0,.7)}" +
   ".ffl-cover{position:absolute;z-index:3;top:0;bottom:0;right:0;border-radius:2px 11px 11px 2px;" +
   "background:" + COVER_TINT + ";background-color:" + UNDER_WIDE + ";" +
   "box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 62%,transparent),inset 0 0 46px color-mix(in srgb,var(--ffl-tint) 20%,transparent)}" +
@@ -315,9 +301,7 @@ const CSS =
   ".ffl-title{margin:0 0 .25em;font-size:var(--ffl-t);font-weight:400;letter-spacing:.2em;color:#f1fbfc}" +
   ".ffl-head p{margin:0}" +
   ".ffl-head p.ffl-line{letter-spacing:.22em;line-height:1.75;margin-top:-.38em;text-wrap:balance}" +
-  ".ffl-foot{position:absolute;left:13.5%;right:8%;bottom:4.2%;display:flex;align-items:center;justify-content:space-between;gap:6%}" +
-  ".ffl-foot p{margin:0;flex:none;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1;color:rgba(223,243,246,.8)}" +
-  ".ffl-mark{flex:0 1 54%;min-width:0;height:auto;display:block;overflow:visible}" +
+  ".ffl-foot{position:absolute;left:13.5%;bottom:4.2%;margin:0;white-space:nowrap;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1;color:rgba(223,243,246,.8)}" +
   ".ffl-spine{position:absolute;z-index:4;left:0;top:0;bottom:0;border-radius:3px 0 0 3px;pointer-events:none;background:linear-gradient(90deg,rgba(246,252,252,.92),rgba(196,232,236,.62) 30%,rgba(238,249,250,.74) 34%,rgba(160,216,223,.5) 63%,rgba(230,247,249,.6) 67%,rgba(120,196,206,.36));box-shadow:inset 1px 0 0 rgba(250,254,254,.8),-10px 0 26px -12px rgba(190,236,241,.4)}" +
   // the clips' shadows are pre-blurred images inside each clip's SVG (SHADOW in assets/baked), so they move with it
   ".ffl-pclip{position:absolute;left:5.6%;overflow:visible;pointer-events:none}" +
@@ -532,17 +516,13 @@ function paperTimeline(root: HTMLElement, L: Layout) {
 }
 
 export function FrostedFolderLookbook({
-  title = "File 01",
-  subtitle = "Capsule wardrobe lookbook",
-  line = "Studio archive · 2027",
-  footer = "Handle with care",
-  wordmark = "Folio",
+  title,
+  subtitle,
+  line,
+  footer,
   sheets,
   openLabel = "Open file",
   closeLabel = "Close file",
-  tint = "#62c8d4",
-  paper = "#f6f4ef",
-  background = "#090a08",
   defaultOpen = false,
   open: openProp,
   onOpenChange,
@@ -552,11 +532,9 @@ export function FrostedFolderLookbook({
   intro = false,
   onIntroEnd,
   height = "100svh",
-  className,
   ref,
 }: FrostedFolderLookbookProps) {
-  const list = React.useMemo(() => (sheets || []).slice(0, 4), [sheets])
-  const n = list.length
+  const n = sheets.length
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const [open, setOpen] = React.useState(defaultOpen)
   const [L, setL] = React.useState(null as Layout | null)
@@ -1044,9 +1022,6 @@ export function FrostedFolderLookbook({
   const fh = L ? L.fh : 0
   const pw = L ? L.pw : 0
   const vars = {
-    "--ffl-bg": background,
-    "--ffl-tint": tint,
-    "--ffl-paper": paper,
     "--ffl-t": (L ? Math.max(11, Math.min(19, fw * 0.031)) : 12).toFixed(2) + "px",
     "--ffl-s": (L ? Math.max(7, Math.min(10.5, fw * 0.0165)) : 8).toFixed(2) + "px",
     "--ffl-c": (L ? Math.max(9.5, Math.min(13, pw * 0.056)) : 11).toFixed(2) + "px",
@@ -1058,7 +1033,7 @@ export function FrostedFolderLookbook({
   return (
     <div
       ref={rootRef}
-      className={"ffl-root" + (open ? " ffl-open" : "") + (L && L.compact ? " ffl-compact" : "") + (introOn ? " ffl-intro" : "") + (className ? " " + className : "")}
+      className={"ffl-root" + (open ? " ffl-open" : "") + (L && L.compact ? " ffl-compact" : "") + (introOn ? " ffl-intro" : "")}
       style={{ ...vars, height, minHeight: height }}
       onPointerMove={flat ? undefined : onPointerMove}
       onPointerLeave={flat ? undefined : onPointerLeave}
@@ -1104,13 +1079,13 @@ export function FrostedFolderLookbook({
               }}
             />
           ))}
-          {list.map((sh, i) => (
+          {sheets.map((sh, i) => (
             <div
               key={i}
               ref={(el) => {
                 sheetRefs.current[i] = el
               }}
-              className={"ffl-sheet ffl-s" + i + (hiddenSheet === i ? " ffl-gone" : "")}
+              className={"ffl-sheet" + (hiddenSheet === i ? " ffl-gone" : "")}
               // the box is taller below the print than above, so it turns about the print's centre, not its own
               style={{
                 width: pw + PAD_X * 2,
@@ -1129,7 +1104,7 @@ export function FrostedFolderLookbook({
                 }}
                 className="ffl-in"
                 tabIndex={open ? 0 : -1}
-                aria-label={(sh.code ? sh.code + ": " : "") + sh.title + (sh.detail ? ". " + sh.detail : "")}
+                aria-label={sh.code + ": " + sh.title + ". " + sh.detail}
                 aria-haspopup="dialog"
                 onClick={(e) => {
                   if (!m.current.open) return
@@ -1137,19 +1112,15 @@ export function FrostedFolderLookbook({
                   if (onSheetSelect) onSheetSelect(i)
                 }}
               >
-                <span className="ffl-photo" style={{ display: "block" }}>
-                  {sh.preview ? (
-                    <span className="ffl-pv" role="img" aria-label={sh.alt || sh.title} style={i < pics ? undefined : { visibility: "hidden" }}>
-                      {sh.preview}
-                    </span>
-                  ) : sh.image ? (
-                    <img src={sh.image} alt={sh.alt || sh.title} width={502} height={759} decoding="async" draggable={false} style={{ maxWidth: "none" }} />
-                  ) : null}
+                <span className="ffl-photo">
+                  <span className="ffl-pv" role="img" aria-label={sh.alt} style={i < pics ? undefined : { visibility: "hidden" }}>
+                    {sh.preview}
+                  </span>
                 </span>
                 <span className="ffl-cap">
                   <span className="ffl-name">{sh.title}</span>
-                  {sh.code ? <span className="ffl-code">{sh.code}</span> : <span />}
-                  {sh.detail ? <span className="ffl-det">{sh.detail}</span> : null}
+                  <span className="ffl-code">{sh.code}</span>
+                  <span className="ffl-det">{sh.detail}</span>
                 </span>
               </button>
             </div>
@@ -1165,32 +1136,10 @@ export function FrostedFolderLookbook({
             <div ref={faceRef} className="ffl-face">
               <div className="ffl-head">
                 <h2 className="ffl-title">{title}</h2>
-                {subtitle ? <p>{subtitle}</p> : null}
-                {line ? <p className="ffl-line">{line}</p> : null}
+                <p>{subtitle}</p>
+                <p className="ffl-line">{line}</p>
               </div>
-              <div className="ffl-foot">
-                {footer ? <p>{footer}</p> : <span />}
-                {wordmark ? (
-                  <svg className="ffl-mark" viewBox="0 0 300 84" role="img" aria-label={wordmark}>
-                    <defs>
-                      <linearGradient id={uid + "c"} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stopColor="#ffffff" />
-                        <stop offset=".42" stopColor="#a9c3ca" />
-                        <stop offset=".56" stopColor="#f4fdff" />
-                        <stop offset="1" stopColor="#7fa3ad" />
-                      </linearGradient>
-                    </defs>
-                    {/* chrome lettering: a gradient stroke (it used to run through a live liquid-metal SVG filter) */}
-                    <text
-                      x="150" y="60" textAnchor="middle" textLength="270" lengthAdjust="spacingAndGlyphs"
-                      fontFamily="'Arial Black','Helvetica Neue',Impact,system-ui,sans-serif" fontWeight="900" fontStyle="italic" fontSize="60"
-                      fill="none" stroke={"url(#" + uid + "c)"} strokeWidth="4.6" strokeLinejoin="round"
-                    >
-                      {wordmark}
-                    </text>
-                  </svg>
-                ) : null}
-              </div>
+              <p className="ffl-foot">{footer}</p>
               <svg className="ffl-pclip" viewBox="0 0 24 94" width={pcH * (24 / 94)} height={pcH} style={{ top: -pcH * 0.13 }} aria-hidden="true">
                 <defs>
                   {CLIP_ANGLES.map((a, j) => (

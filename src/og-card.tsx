@@ -36,10 +36,6 @@ export default function OgCard() {
           subtitle={c.subtitle}
           line={c.line}
           footer={c.footer}
-          wordmark=""
-          tint="#62c8d4"
-          paper="#f6f4ef"
-          background="#090a08"
           height="630px"
           sheets={sheets}
         />

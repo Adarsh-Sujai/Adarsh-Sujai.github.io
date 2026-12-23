@@ -129,12 +129,8 @@ export default function App() {
           subtitle={c.subtitle}
           line={c.line}
           footer={c.footer}
-          wordmark=""
           openLabel={c.openLabel}
           closeLabel={c.closeLabel}
-          tint="#62c8d4"
-          paper="#f6f4ef"
-          background="#090a08"
           sheets={sheets}
           defaultOpen={initial >= 0}
           open={folderOpen}
