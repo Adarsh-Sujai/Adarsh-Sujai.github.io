@@ -1,0 +1,49 @@
+{
+  "url": "http://localhost:4179/",
+  "runs": [
+    {
+      "score": 99,
+      "lcp": 1833,
+      "fcp": 1404,
+      "cls": 0,
+      "tbt": 4,
+      "inp": null,
+      "si": 1528,
+      "lcpElement": null,
+      "bytes": 236
+    },
+    {
+      "score": 99,
+      "lcp": 1836,
+      "fcp": 1412,
+      "cls": 0,
+      "tbt": 28,
+      "inp": null,
+      "si": 1743,
+      "lcpElement": null,
+      "bytes": 236
+    },
+    {
+      "score": 99,
+      "lcp": 1832,
+      "fcp": 1403,
+      "cls": 0,
+      "tbt": 7,
+      "inp": null,
+      "si": 1758,
+      "lcpElement": null,
+      "bytes": 236
+    }
+  ],
+  "median": {
+    "score": 99,
+    "lcp": 1833,
+    "fcp": 1404,
+    "cls": 0,
+    "tbt": 7,
+    "inp": null,
+    "si": 1743,
+    "kb": 236,
+    "lcpElement": null
+  }
+}
