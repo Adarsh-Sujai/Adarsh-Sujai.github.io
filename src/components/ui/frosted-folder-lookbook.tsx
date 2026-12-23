@@ -27,10 +27,11 @@ export type FolderSheet = {
 }
 
 export type FrostedFolderLookbookProps = {
-  /** Cover title, set in spaced capitals. */
+  /** Cover headline; a line break in it starts a new line. */
   title?: string
+  /** One supporting line under it. */
   subtitle?: string
-  /** Third cover line, e.g. a place and a year. */
+  /** Optional third cover line, e.g. a place and a year. */
   line?: string
   /** Small line at the bottom-left of the cover. */
   footer?: string
@@ -74,7 +75,9 @@ export type FolderHandle = { getSheet: (index: number) => SheetPose | null }
    pose() turns their state into positions. */
 const ASPECT = 0.75
 const SPINE = 0.07
-const HINT_H = 26
+const HINT_H = 26 // the room the layout keeps for the hint
+const HINT_HIT = 44 // its hit area, centred on that room
+const CLOSED_SCALE = 1.1 // wide stages: the closed folder is shown this much larger than the open one
 const PRINT_RATIO = 1.36
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
@@ -131,7 +134,8 @@ function layoutFor(W: number, H: number, n: number) {
     ? { x: W / 2 + fw * 0.3, y: closed.y + fh + (hintTop - closed.y - fh) * 0.52, r: -16 }
     : { x: jaw.x + fw * 0.43 + bcW * 0.92, y: closed.y + fh * 0.97, r: 18 }
   const via = compact ? { x: jaw.x + bcW * 0.55, y: jaw.y + (rest.y - jaw.y) * 0.35 } : { x: jaw.x + (rest.x - jaw.x) * 0.85, y: jaw.y }
-  return { W, H, compact, g, vp, cy, fw, fh, closed, pw, ph, gap, cards, n, bcW, jaw, rest, via }
+  const zoom = compact ? 1 : CLOSED_SCALE
+  return { W, H, compact, zoom, g, vp, cy, fw, fh, closed, pw, ph, gap, cards, n, bcW, jaw, rest, via }
 }
 
 type Layout = ReturnType<typeof layoutFor>
@@ -226,9 +230,13 @@ function pose(L: Layout, S: Motion, lift: number) {
   const u = Math.max(0, Math.min(1.02, S.clip))
   const jx = (1 - u) * (1 - u) * L.jaw.x + 2 * (1 - u) * u * L.via.x + u * u * L.rest.x
   const jy = (1 - u) * (1 - u) * L.jaw.y + 2 * (1 - u) * u * L.via.y + u * u * L.rest.y
+  // closed, the folder is shown larger; it eases to its open size as the cover turns, with no speed at either end
+  const c = clamp01(S.cover)
+  const scale = L.zoom + (1 - L.zoom) * c * c * (3 - 2 * c)
   return {
     bx,
     by,
+    scale,
     angle,
     // the cover is edge-on at 90deg: its printed face and the print order change there, where neither shows
     front: angle < 90,
@@ -307,18 +315,19 @@ const CSS =
   // touch screens and narrow windows: no sheen elements; the resting light spot is part of the cover's background
   "html.lite .ffl-cover{background-image:" + FLAT_SPOT + "," + COVER_TINT + "}" +
   ".ffl-face{position:absolute;inset:0}" +
-  ".ffl-head{position:absolute;left:13.5%;right:9%;top:30.5%;display:grid;row-gap:.9em;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1;color:rgba(223,243,246,.86)}" +
-  ".ffl-title{margin:0 0 .25em;font-size:var(--ffl-t);font-weight:400;letter-spacing:.2em;color:#f1fbfc}" +
+  // the lettering: lower left, well under the binder clip's jaw. COVER_FONT is in index.css
+  ".ffl-head,.ffl-foot,.ffl-hint{font-family:COVER_FONT;font-weight:500;font-stretch:100%}" +
+  ".ffl-head{position:absolute;left:13.5%;right:0;bottom:14.5%;font-size:var(--ffl-s);line-height:1.3;color:rgba(223,243,246,.9)}" +
+  ".ffl-title{margin:0 0 .28em -.035em;font-size:var(--ffl-t);font-weight:500;font-stretch:112.5%;letter-spacing:-.02em;line-height:.95;white-space:pre-line;color:#f1fbfc}" +
   ".ffl-head p{margin:0}" +
-  ".ffl-head p.ffl-line{letter-spacing:.22em;line-height:1.75;margin-top:-.38em;text-wrap:balance}" +
-  ".ffl-foot{position:absolute;left:13.5%;right:8%;bottom:4.2%;display:flex;align-items:center;justify-content:space-between;gap:6%}" +
-  ".ffl-foot p{margin:0;flex:none;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1;color:rgba(223,243,246,.8)}" +
+  ".ffl-foot{position:absolute;left:13.5%;right:8%;bottom:6.5%;display:flex;align-items:center;justify-content:space-between;gap:6%}" +
+  ".ffl-foot p{margin:0;flex:none;font-size:var(--ffl-f);line-height:1;color:#fff}" +
   ".ffl-mark{flex:0 1 54%;min-width:0;height:auto;display:block;overflow:visible}" +
   ".ffl-spine{position:absolute;z-index:4;left:0;top:0;bottom:0;border-radius:3px 0 0 3px;pointer-events:none;background:linear-gradient(90deg,rgba(246,252,252,.92),rgba(196,232,236,.62) 30%,rgba(238,249,250,.74) 34%,rgba(160,216,223,.5) 63%,rgba(230,247,249,.6) 67%,rgba(120,196,206,.36));box-shadow:inset 1px 0 0 rgba(250,254,254,.8),-10px 0 26px -12px rgba(190,236,241,.4)}" +
   // the clips' shadows are pre-blurred images inside each clip's SVG (SHADOW in assets/baked), so they move with it
   ".ffl-pclip{position:absolute;left:5.6%;overflow:visible;pointer-events:none}" +
   ".ffl-bclip{position:absolute;z-index:9;left:0;top:0;overflow:visible;pointer-events:none}" +
-  ".ffl-hint{position:absolute;left:0;right:0;margin:0 auto;width:max-content;display:flex;align-items:center;gap:.9em;padding:0 14px;border:0;background:none;cursor:pointer;color:rgba(223,243,246,.62);font:inherit;font-size:10px;line-height:1;letter-spacing:.3em;text-transform:uppercase;border-radius:999px;transition:color .25s}" +
+  ".ffl-hint{position:absolute;left:0;right:0;margin:0 auto;width:max-content;display:flex;align-items:center;gap:.6em;padding:0 16px;border:0;background:none;cursor:pointer;color:rgba(223,243,246,.8);font-size:14px;line-height:1;border-radius:999px;transition:color .25s}" +
   ".ffl-hint:hover{color:#f1fbfc}" +
   ".ffl-hint:focus-visible{outline:1px solid color-mix(in srgb,var(--ffl-tint) 80%,#fff);outline-offset:2px}" +
   ".ffl-hint i{display:block;width:5px;height:5px;border-radius:50%;background:var(--ffl-tint);box-shadow:0 0 10px var(--ffl-tint)}" +
@@ -367,7 +376,8 @@ const CSS =
    grey) overlay brightens by about value x alpha, where a plain layer adds alpha x (1 - value): the same average lift
    comes from about a ninth of the opacity. */
 const GRAIN_OPACITY = ".012"
-const STYLE = CSS.replace("GRAIN_URL", GRAIN).replace("GRAIN_OPACITY", GRAIN_OPACITY)
+const COVER_FONT = "'Archivo Cover','Archivo Cover Fallback',ui-sans-serif,system-ui,sans-serif"
+const STYLE = CSS.replace("COVER_FONT", COVER_FONT).replace("GRAIN_URL", GRAIN).replace("GRAIN_OPACITY", GRAIN_OPACITY)
 
 /* Opening animation: a part flies in from this direction (degrees clockwise from the right), turning by spin degrees,
    after delay seconds. It starts far enough out to be off any screen. */
@@ -392,7 +402,7 @@ const PRINT_DIR = [205, 285, 75, 335]
 export function FrostedFolderLookbook({
   title = "File 01",
   subtitle = "Capsule wardrobe lookbook",
-  line = "Studio archive · 2027",
+  line,
   footer = "Handle with care",
   wordmark = "Folio",
   sheets,
@@ -475,9 +485,10 @@ export function FrostedFolderLookbook({
     /* Only transform and opacity are written per frame. The tilt turns the folder about the middle of the stage, which
        moves as the cover opens: rather than a new transform-origin each frame, the transform moves that point to the
        origin, turns, and moves it back (the same result; the shell's transform-origin stays 0 0). */
-    shell.style.transform = s.flat
+    const zoom = P.scale === 1 ? "" : " scale(" + P.scale.toFixed(5) + ")"
+    shell.style.transform = s.flat && !zoom
       ? "translate3d(" + P.bx.toFixed(2) + "px," + P.by.toFixed(2) + "px,0)"
-      : "translate3d(" + (lay.W / 2).toFixed(2) + "px," + lay.cy.toFixed(2) + "px,0) rotateX(" + (-s.ty * amp).toFixed(3) + "deg) rotateY(" + (s.tx * amp).toFixed(3) + "deg) translate3d(" +
+      : "translate3d(" + (lay.W / 2).toFixed(2) + "px," + lay.cy.toFixed(2) + "px,0) rotateX(" + (-s.ty * amp).toFixed(3) + "deg) rotateY(" + (s.tx * amp).toFixed(3) + "deg)" + zoom + " translate3d(" +
         (P.bx - lay.W / 2).toFixed(2) + "px," + (P.by - lay.cy).toFixed(2) + "px,0)"
     if (!s.flat) {
       // the light spot sits at (50 + 40tx)%, (38 + 34ty)% of the cover; its box is the cover's size, scaled 2x about its middle
@@ -771,12 +782,16 @@ export function FrostedFolderLookbook({
   const fw = L ? L.fw : 0
   const fh = L ? L.fh : 0
   const pw = L ? L.pw : 0
+  const zoom = L ? L.zoom : 1
+  // cover text: sized from the folder, but never smaller on screen than min px
+  const text = (min: number, k: number) => (Math.max(min, fw * zoom * k) / zoom).toFixed(2) + "px"
   const vars = {
     "--ffl-bg": background,
     "--ffl-tint": tint,
     "--ffl-paper": paper,
-    "--ffl-t": (L ? Math.max(11, Math.min(19, fw * 0.031)) : 12).toFixed(2) + "px",
-    "--ffl-s": (L ? Math.max(7, Math.min(10.5, fw * 0.0165)) : 8).toFixed(2) + "px",
+    "--ffl-t": (fw * 0.13).toFixed(2) + "px",
+    "--ffl-s": text(13, 0.034),
+    "--ffl-f": text(11, 0.024),
     "--ffl-c": (L ? Math.max(9.5, Math.min(13, pw * 0.056)) : 11).toFixed(2) + "px",
     "--ffl-m": (L ? Math.max(6, Math.round(pw * 0.05)) : 8) + "px",
   } as React.CSSProperties
@@ -896,7 +911,7 @@ export function FrostedFolderLookbook({
               <div className="ffl-head">
                 <h2 className="ffl-title">{title}</h2>
                 {subtitle ? <p>{subtitle}</p> : null}
-                {line ? <p className="ffl-line">{line}</p> : null}
+                {line ? <p>{line}</p> : null}
               </div>
               <div className="ffl-foot">
                 {footer ? <p>{footer}</p> : <span />}
@@ -994,7 +1009,7 @@ export function FrostedFolderLookbook({
       {phase === 3 && L ? (
         <div className="ffl-ring" aria-hidden="true" style={{ left: L.jaw.x - fw * 0.9, top: L.jaw.y - fw * 0.9, width: fw * 1.8, height: fw * 1.8 }} />
       ) : null}
-      <button type="button" className="ffl-hint" style={{ bottom: L ? L.vp : 18, height: HINT_H }} aria-expanded={open} onClick={() => toggle()} onAnimationEnd={phase === 3 ? endIntro : undefined}>
+      <button type="button" className="ffl-hint" style={{ bottom: (L ? L.vp : 18) - (HINT_HIT - HINT_H) / 2, height: HINT_HIT }} aria-expanded={open} onClick={() => toggle()} onAnimationEnd={phase === 3 ? endIntro : undefined}>
         <i aria-hidden="true" />
         {phase === 1 || phase === 2 ? "Skip intro" : open ? closeLabel : openLabel}
       </button>

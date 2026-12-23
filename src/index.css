@@ -1,5 +1,33 @@
 @import "tailwindcss";
 
+/* The cover's lettering: Archivo Medium, normal to semi-expanded (see CREDITS.md). index.html preloads it. */
+@font-face {
+  font-family: "Archivo Cover";
+  src: url("./assets/fonts/archivo-cover.woff2") format("woff2");
+  font-weight: 500;
+  font-stretch: 100% 112.5%;
+  font-display: swap;
+}
+/* Until it arrives: the system's Arial, scaled to the same widths and line position, so nothing jumps. */
+@font-face {
+  font-family: "Archivo Cover Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto");
+  font-stretch: 100%;
+  size-adjust: 101.1%;
+  ascent-override: 86.8%;
+  descent-override: 20.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo Cover Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto");
+  font-stretch: 112.5%;
+  size-adjust: 114.6%;
+  ascent-override: 76.6%;
+  descent-override: 18.3%;
+  line-gap-override: 0%;
+}
+
 :root {
   --paper: #f3f7f9;
   --ink: #10242b;

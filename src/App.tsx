@@ -48,6 +48,13 @@ const introSeen = () => {
   }
 }
 
+/* The hint says "tap" on touch screens and "click" with a mouse. */
+const touch = window.matchMedia("(hover: none) and (pointer: coarse)")
+const onTouchChange = (f: () => void) => {
+  touch.addEventListener("change", f)
+  return () => touch.removeEventListener("change", f)
+}
+
 type PageState = { index: number; open: boolean; mode: "flip" | "fade" }
 
 export default function App() {
@@ -115,6 +122,7 @@ export default function App() {
     }
   }, [])
 
+  const isTouch = React.useSyncExternalStore(onTouchChange, () => touch.matches)
   const c = portfolio.cover
   return (
     <main>
@@ -126,10 +134,9 @@ export default function App() {
           ref={folder}
           title={c.title}
           subtitle={c.subtitle}
-          line={c.line}
           footer={c.footer}
           wordmark=""
-          openLabel={c.openLabel}
+          openLabel={isTouch ? c.openLabelTouch : c.openLabel}
           closeLabel={c.closeLabel}
           tint="#62c8d4"
           paper="#f3f7f9"

@@ -6,10 +6,18 @@ The folder scene in `src/components/ui/frosted-folder-lookbook.tsx` is the
 
 Changes from the original: the demo images were removed (every image is a local asset), prints
 can show a React composition instead of a photo and are buttons that open a detail page, the
-folder can be opened from outside (`open` prop), and the cover's third line may wrap onto two lines.
+folder can be opened from outside (`open` prop), the cover's lettering is a large name at the lower left,
+and the closed folder is shown slightly larger than the open one on wide screens.
 The physics, lighting, sheen and clip animations are unchanged.
 
-## MIT License
+## Archivo (cover lettering)
+
+`src/assets/fonts/archivo-cover.woff2` is a subset of **Archivo**, Copyright 2020 The Archivo Project Authors
+(https://github.com/Omnibus-Type/Archivo), used under the SIL Open Font License 1.1
+(full text in `src/assets/fonts/archivo-OFL.txt`). It was cut from the Google Fonts variable font with fontTools:
+weight fixed at 500, width kept from 100 to 112.5, basic Latin letters and common punctuation only.
+
+## MIT License (Frosted Folder Lookbook)
 
 Copyright (c) Kedhareswer Naidu
 

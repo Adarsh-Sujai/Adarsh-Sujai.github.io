@@ -46,11 +46,11 @@ export const portfolio = {
 
   // the closed folder
   cover: {
-    title: "Portfolio",
-    subtitle: "Adarsh K Sujai",
-    line: "Aspiring software dev & data scientist · 2027",
+    title: "Adarsh\nK Sujai", // the headline, on two lines
+    subtitle: "Software developer & data scientist",
     footer: "Handle with care",
     openLabel: "Click to open",
+    openLabelTouch: "Tap to open",
     closeLabel: "Close file",
   },
 
