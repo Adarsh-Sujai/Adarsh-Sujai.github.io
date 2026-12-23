@@ -33,7 +33,7 @@ was not on the keep list, so it is gone.
 ### The four questions
 | Question | Answer |
 |---|---|
-| Do sheets come from all sides? | Yes: every side and corner, three of them from close to the camera on desktop, one on phones. |
+| Do sheets come from all sides? | Yes: every side and corner, three of them from close to the camera on desktop, two on phones. |
 | Is any print visible? | No. With the prints painted magenta, no magenta pixel in any frame (every 50 ms, and just after the end). |
 | Does the name move by itself? | No. The lettering has no animation; it is first seen at 2.15 s (phone 1.75 s) as the cover passes edge-on. |
 | Is there a pause or a jump? | No. The quietest 50 ms still changes 3,048 pixels, and it ends exactly on the resting page. |
