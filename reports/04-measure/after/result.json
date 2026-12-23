@@ -800,7 +800,9 @@
     "px": 14
    },
    "font": [
-    "Archivo Cover"
+    "Archivo Cover",
+    "Archivo Cover Fallback",
+    "Archivo Cover Fallback"
    ]
   },
   "open": {

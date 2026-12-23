@@ -26,6 +26,8 @@ const OPEN_MS = 640
 const CLOSE_MS = 600
 const FADE_MS = 180
 const EASE_OUT = "cubic-bezier(.2,.8,.2,1)"
+// the page is a sheet of card: it takes a moment to get going (EASE_OUT covers half the way in the first tenth)
+const EASE_CARD = "cubic-bezier(.3,.1,.15,1)"
 const sections = portfolio.sections
 const FOCUSABLE = 'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])'
 
@@ -115,9 +117,9 @@ export function FilePage({ index, open, mode, getOrigin, onRequestClose, onClose
         { transform: t.page, boxShadow: "0 10px 24px -10px rgba(0,0,0,.62)" },
         { transform: "none", boxShadow: "0 60px 120px -40px rgba(0,0,0,.85)" },
       ],
-      { duration: OPEN_MS, easing: EASE_OUT },
+      { duration: OPEN_MS, easing: EASE_CARD },
     )
-    body.animate([{ opacity: 0 }, { opacity: 0, offset: 0.42 }, { opacity: 1 }], { duration: OPEN_MS, easing: "linear" })
+    body.animate([{ opacity: 0 }, { opacity: 0, offset: 0.22 }, { opacity: 1 }], { duration: OPEN_MS, easing: "linear" })
     // the print's face rides along on top and fades out as the page takes over
     const fit = Math.min(F.width / o.width, F.height / o.height) * 0.92
     ghostRun.current = (g) => {
@@ -131,7 +133,7 @@ export function FilePage({ index, open, mode, getOrigin, onRequestClose, onClose
           { opacity: 0, offset: 0.55 },
           { transform: `translate(${-t.dx}px,${-t.dy}px) rotate(0deg) scale(${fit})`, opacity: 0 },
         ],
-        { duration: OPEN_MS, easing: EASE_OUT, fill: "forwards" },
+        { duration: OPEN_MS, easing: EASE_CARD, fill: "forwards" },
       )
       a.onfinish = () => {
         setGhost(null)
@@ -186,7 +188,7 @@ export function FilePage({ index, open, mode, getOrigin, onRequestClose, onClose
         { transform: "none", boxShadow: "0 60px 120px -40px rgba(0,0,0,.85)" },
         { transform: t.page, boxShadow: "0 10px 24px -10px rgba(0,0,0,.62)" },
       ],
-      { duration: CLOSE_MS, easing: EASE_OUT, fill: "forwards" },
+      { duration: CLOSE_MS, easing: EASE_CARD, fill: "forwards" },
     )
     // the print's face fades back in on top and lands exactly on the print
     const fit = Math.min(F.width / o.width, F.height / o.height) * 0.92
@@ -202,7 +204,7 @@ export function FilePage({ index, open, mode, getOrigin, onRequestClose, onClose
       })
       g.animate(
         [{ transform: `translate(${-t.dx}px,${-t.dy}px) rotate(0deg) scale(${fit})` }, { transform: `rotate(${o.rotate}deg) scale(1)` }],
-        { duration: CLOSE_MS, easing: EASE_OUT, fill: "forwards" },
+        { duration: CLOSE_MS, easing: EASE_CARD, fill: "forwards" },
       ).onfinish = finish
     }
     setGhost({ index, w: o.width, h: o.height })

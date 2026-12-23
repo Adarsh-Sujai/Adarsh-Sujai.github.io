@@ -242,7 +242,8 @@ function pose(L: Layout, S: Motion, lift: number) {
     front: angle < 90,
     // glare as the plastic swings through the light
     flash: Math.sin((angle * Math.PI) / 180) * 0.2,
-    clip: { x: jx, y: jy, r: L.rest.r * u },
+    // a hover loosens the clip a little, the way it will turn when it comes off
+    clip: { x: jx, y: jy, r: L.rest.r * u + (L.rest.r < 0 ? -1 : 1) * 2.5 * lift * (1 - clamp01(u * 3)) },
     prints,
   }
 }
@@ -350,7 +351,7 @@ const CSS =
   ".ffl-big>span>span{display:block}" +
   // the falling folder's shadow on the table (a gradient, so there is nothing to blur)
   ".ffl-drop{position:absolute;opacity:0;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.9) 45%,rgba(0,0,0,.45) 72%,transparent)}" +
-  ".ffl-veil{position:absolute;inset:0;background:var(--ffl-bg);opacity:.996;pointer-events:none}" +
+  ".ffl-veil{position:absolute;inset:0;background:var(--ffl-bg);opacity:.999;pointer-events:none}" +
   ".ffl-band{position:absolute;inset:0;opacity:0;background:linear-gradient(105deg,transparent 28%,rgba(226,252,255,.34) 50%,transparent 72%)}" +
   "@media (prefers-reduced-motion:reduce){.ffl-in,.ffl-hint{transition:none}.ffl-open .ffl-sheet:hover .ffl-in,.ffl-open button.ffl-in:focus-visible{transform:none}}"
 
@@ -373,10 +374,12 @@ const INTRO_MS = 2400
 const LITE_RATE = 4 / 3 // touch screens and narrow windows play it in 1.8 s
 /* The first time a browser draws the folder it needs up to half a second to prepare it for the graphics card, which would
    freeze the shot as the folder appears. So these moments are drawn first, behind a veil the colour of the stage (just
-   short of opaque: what an opaque one covers isn't drawn), and the clock starts after that. Later visits skip through it. */
+   short of opaque: what an opaque one covers isn't drawn), and the clock starts after that. Later visits skip through it.
+   The pictures on the prints would add another third of a second. They are behind the cover, so they are only drawn once
+   the opening is over (see pics). */
 const REHEARSE = [700, 1400, 1750, 2050, 1250, 440, 110]
 // as good as invisible, but the browser keeps what it has drawn ready (at 0 it throws it away)
-const UNSEEN = 0.004
+const UNSEEN = 0.0015
 const REHEARSE_MAX = 900 // ms; then it starts anyway
 const FINISH_MS = 200 // a press, key or scroll plays what is left in this time
 
@@ -418,10 +421,14 @@ function introTimeline(root: HTMLElement, L: Layout, lite: boolean) {
 
   // the folder: heavy. It passes through its resting size at LAND, presses down a touch and comes back
   const rig = get(".ffl-rig")
+  // it starts nearer the camera. On phones that is only as near as leaves its whole outline on screen, so it drops from
+  // further up instead
+  const high = Math.min(1.35, (L.W - 16) / (L.fw * L.zoom))
+  const above = L.compact ? Math.max(0, Math.min(L.H * 0.1, L.cy - (L.fh * high) / 2 - 8)) : L.H * 0.035
   add(rig, 380, 820, [{ opacity: UNSEEN }, { opacity: 1 }], "cubic-bezier(.45,0,.6,1)")
-  add(rig, 380, LAND, [{ translate: "0px " + (-L.H * 0.035).toFixed(1) + "px" }, { translate: "0px 0px" }], "cubic-bezier(.45,0,.25,1)")
+  add(rig, 380, LAND, [{ translate: "0px " + (-above).toFixed(1) + "px" }, { translate: "0px 0px" }], "cubic-bezier(.45,0,.25,1)")
   add(rig, 400, 1500, [
-    { scale: 1.35, easing: "cubic-bezier(.5,0,.5,.86)" },
+    { scale: high, easing: "cubic-bezier(.5,0,.5,.86)" },
     { scale: 1, offset: (LAND - 400) / 1100, easing: "cubic-bezier(.2,.6,.5,1)" },
     { scale: 0.993, offset: (LAND + 100 - 400) / 1100, easing: "cubic-bezier(.4,0,.4,1)" },
     { scale: 1 },
@@ -530,6 +537,9 @@ export function FrostedFolderLookbook({
   // touch screens and narrow windows (html.lite): the folder doesn't tilt and the light spot doesn't move
   const [flat, setFlat] = React.useState(isLite)
   m.current.flat = flat
+  // how many prints have their picture drawn: none during the opening, then one more every few frames
+  const [pics, setPics] = React.useState(introOn ? 0 : 4)
+  const hintRef = React.useRef(null as HTMLButtonElement | null)
   const veilRef = React.useRef(null as HTMLDivElement | null)
   const btnRefs = React.useRef([] as (HTMLButtonElement | null)[])
 
@@ -732,7 +742,7 @@ export function FrostedFolderLookbook({
   }, [L, paint])
 
   // ---- the opening animation (see introTimeline)
-  const [ready, setReady] = React.useState(false) // the cover's font is in, and the tab has been visible
+  const [ready, setReady] = React.useState(false) // the font and the folder's own images are in, and the tab has been visible
   const clock = React.useRef({ all: [] as Animation[], time: 0, rate: 1, playing: false })
   // plays what is left of it in FINISH_MS
   const finishIntro = React.useCallback(() => {
@@ -751,14 +761,20 @@ export function FrostedFolderLookbook({
   React.useEffect(() => {
     if (!introOn) return
     let off = false
-    let fontIn = false
+    let loaded = false
     const check = () => {
-      if (!off && fontIn && !document.hidden) setReady(true)
+      if (!off && loaded && !document.hidden) setReady(true)
     }
-    const font = document.fonts.load("500 1em 'Archivo Cover'").catch(() => null)
-    // a font that is stuck doesn't hold the page back for long
-    void Promise.race([font, new Promise((f) => window.setTimeout(f, 800))]).then(() => {
-      fontIn = true
+    const image = (src: string) => {
+      const im = new Image()
+      im.src = src
+      return im.decode().catch(() => null)
+    }
+    const own = [GRAIN, ...[SHADOW.pclipCompact, SHADOW.bclipCompact, SHADOW.pclipWide, SHADOW.bclipWide].map((b) => b.href)]
+    const needs = Promise.all([document.fonts.load("500 1em 'Archivo Cover'").catch(() => null), ...own.map(image)])
+    // something that is stuck doesn't hold the page back for long
+    void Promise.race([needs, new Promise((f) => window.setTimeout(f, 800))]).then(() => {
+      loaded = true
       check()
     })
     const onVisible = () => {
@@ -817,8 +833,8 @@ export function FrostedFolderLookbook({
       }
       if (t.playing) play()
       else {
-        // the rehearsal: two frames for each moment, so it has really been drawn; it stays at the last one, the name
-        // coming in, until the frames come quickly again
+        // the rehearsal: a frame for each moment; it stays at the last one, the name coming in, until the frames come
+        // quickly again
         const from = performance.now()
         const seek = (ms: number) => {
           for (const a of t.all) a.currentTime = ms
@@ -828,10 +844,10 @@ export function FrostedFolderLookbook({
         let quick = 0
         const next = () => {
           const now = performance.now()
-          quick = i > REHEARSE.length * 2 && now - last < 25 ? quick + 1 : 0
+          quick = i > REHEARSE.length && now - last < 25 ? quick + 1 : 0
           last = now
-          if (quick >= 3 || t.rate > 2 || now - from > REHEARSE_MAX) return play()
-          if (i % 2 === 0 && i < REHEARSE.length * 2) seek(REHEARSE[i / 2])
+          if (quick >= 2 || t.rate > 2 || now - from > REHEARSE_MAX) return play()
+          if (i < REHEARSE.length) seek(REHEARSE[i])
           i++
           raf = requestAnimationFrame(next)
         }
@@ -853,6 +869,18 @@ export function FrostedFolderLookbook({
       t.all = []
     }
   }, [introOn, ready, L, kick])
+  React.useEffect(() => {
+    if (pics >= 4 || (introOn && !open)) return
+    if (open) return setPics(4)
+    let raf = 0
+    let frames = 0
+    const next = () => {
+      if (++frames < 4) raf = requestAnimationFrame(next)
+      else setPics((k) => k + 1)
+    }
+    raf = requestAnimationFrame(next)
+    return () => cancelAnimationFrame(raf)
+  }, [pics, introOn, open])
   // opened some other way (a #hash link): don't keep it waiting
   React.useEffect(() => {
     if (introOn && open) finishIntro()
@@ -865,6 +893,8 @@ export function FrostedFolderLookbook({
       if (to === s.open) return
       s.open = to
       if (to) s.hover = 0
+      // the prints are about to be hidden: keyboard focus on one goes to the hint, where it can be seen
+      else if (shellRef.current?.contains(document.activeElement)) hintRef.current?.focus({ preventScroll: true })
       setOpen(to)
       if (onOpenChange) onOpenChange(to)
       kick()
@@ -1010,7 +1040,7 @@ export function FrostedFolderLookbook({
               >
                 <span className="ffl-photo" style={{ display: "block" }}>
                   {sh.preview ? (
-                    <span className="ffl-pv" role="img" aria-label={sh.alt || sh.title}>
+                    <span className="ffl-pv" role="img" aria-label={sh.alt || sh.title} style={i < pics ? undefined : { visibility: "hidden" }}>
                       {sh.preview}
                     </span>
                   ) : sh.image ? (
@@ -1141,7 +1171,7 @@ export function FrostedFolderLookbook({
           ))}
         </div>
       ) : null}
-      <button type="button" className="ffl-hint" style={{ bottom: (L ? L.vp : 18) - (HINT_HIT - HINT_H) / 2, height: HINT_HIT }} aria-expanded={open} onClick={() => toggle()}>
+      <button ref={hintRef} type="button" className="ffl-hint" style={{ bottom: (L ? L.vp : 18) - (HINT_HIT - HINT_H) / 2, height: HINT_HIT }} aria-expanded={open} onClick={() => toggle()}>
         <i aria-hidden="true" />
         {open ? closeLabel : openLabel}
       </button>
